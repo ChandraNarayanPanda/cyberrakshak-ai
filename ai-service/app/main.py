@@ -1,8 +1,11 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 
 from fastapi import FastAPI
 
-app = FastAPI(title="CyberRakshak AI Service", version="0.1.0")
+from app.api.text import router as text_router
+
+app = FastAPI(title="CyberRakshak AI Service", version="0.2.0")
+app.include_router(text_router)
 
 
 @app.get("/api/v1/health")
