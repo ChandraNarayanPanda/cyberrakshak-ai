@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from app.rules.rules import RULES, RULESET_VERSION
 from app.schemas.analysis import Finding, TextAnalysisResponse
+from app.services.url_analyzer import analyze_url
 
 SEVERITY_WEIGHT = {"high": 3, "medium": 2, "low": 1}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -82,6 +83,8 @@ def analyze_text(text: str) -> TextAnalysisResponse:
         )
 
     findings = _build_findings(cleaned)
+    findings.extend(_link_findings(cleaned, findings))
+    findings.sort(key=lambda f: SEVERITY_ORDER[f.severity])
     score = sum(SEVERITY_WEIGHT[f.severity] for f in findings)
 
     if len(findings) >= 2 and score >= 5:
@@ -116,3 +119,43 @@ def analyze_text(text: str) -> TextAnalysisResponse:
         ml_model="not trained yet",
         analyzed_at=now,
     )
+
+
+
+URL_PATTERN = re.compile(
+    r"(?:https?://|www\.)[^\s<>\"']+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|net|org|xyz|top|click|tk|ml|cf|gq|work|loan|icu|buzz|rest|co|io|me|info|biz|site|online|live)\b(?:/[^\s<>\"']*)?",
+    re.IGNORECASE,
+)
+
+
+def _link_findings(text: str, existing: list) -> list[Finding]:
+    """Run each link found in the message through the URL analyzer."""
+    already = {f.rule_id for f in existing}
+    found: list[Finding] = []
+    seen_links: set[str] = set()
+    for match in URL_PATTERN.finditer(text):
+        link = match.group(0).rstrip(".,;:!?)")
+        if link.lower() in seen_links or len(seen_links) >= 5:
+            continue
+        seen_links.add(link.lower())
+        result = analyze_url(link)
+        for f in result.findings:
+            if f.rule_id in {"no_https", "unusual_port"}:
+                continue
+            key = f"link:{f.rule_id}"
+            if key in already:
+                continue
+            already.add(key)
+            found.append(
+                Finding(
+                    rule_id=key,
+                    title=f"Link in message: {f.title}",
+                    category=f.category,
+                    severity=f.severity,
+                    evidence=[link[:120]] if f.rule_id != "brand_impersonation" else f.evidence + [link[:120]],
+                    explanation=f.explanation,
+                    advice=f.advice,
+                    source="url-rules",
+                )
+            )
+    return found

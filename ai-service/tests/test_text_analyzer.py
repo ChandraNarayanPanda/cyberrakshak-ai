@@ -66,3 +66,14 @@ def test_api_endpoint_works():
 def test_api_rejects_empty_text():
     r = client.post("/api/v1/analyze/text", json={"text": ""})
     assert r.status_code == 422
+
+
+def test_link_inside_message_is_checked():
+    result = analyze_text("Please verify here: https://paypa1-secure-login.xyz/verify")
+    assert any(f.rule_id.startswith("link:") for f in result.findings)
+    assert result.risk_label in {"caution", "high_concern"}
+
+
+def test_message_with_safe_looking_link_not_flagged():
+    result = analyze_text("Lunch menu is at https://www.paypal.com/ today, see you at one.")
+    assert not any(f.rule_id == "link:brand_impersonation" for f in result.findings)
