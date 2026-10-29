@@ -1,6 +1,6 @@
 ﻿const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { createTextAnalysis } = require('../controllers/analysisController');
+const { createTextAnalysis, createUrlAnalysis } = require('../controllers/analysisController');
 
 const router = express.Router();
 
@@ -13,5 +13,6 @@ const limiter = rateLimit({
 });
 
 router.post('/', limiter, createTextAnalysis);
+router.post('/url', limiter, createUrlAnalysis);
 
 module.exports = router;

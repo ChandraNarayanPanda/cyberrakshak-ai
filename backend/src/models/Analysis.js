@@ -12,7 +12,7 @@ const findingSchema = new mongoose.Schema(
 );
 
 const analysisSchema = new mongoose.Schema({
-  inputType: { type: String, enum: ['text'], required: true },
+  inputType: { type: String, enum: ['text', 'url'], required: true },
   riskLabel: { type: String, required: true },
   categories: [String],
   findings: [findingSchema],
@@ -28,3 +28,4 @@ const analysisSchema = new mongoose.Schema({
 });
 
 module.exports = mongoose.model('Analysis', analysisSchema);
+

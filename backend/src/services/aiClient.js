@@ -1,10 +1,10 @@
 ﻿const AI_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 
-async function analyzeText(text) {
-  const res = await fetch(`${AI_URL}/api/v1/analyze/text`, {
+async function post(path, body) {
+  const res = await fetch(`${AI_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {
@@ -13,4 +13,7 @@ async function analyzeText(text) {
   return res.json();
 }
 
-module.exports = { analyzeText };
+const analyzeText = (text) => post('/api/v1/analyze/text', { text });
+const analyzeUrl = (url) => post('/api/v1/analyze/url', { url });
+
+module.exports = { analyzeText, analyzeUrl };

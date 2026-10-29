@@ -37,3 +37,22 @@ class TextAnalysisResponse(BaseModel):
     engine_version: str
     ml_model: str
     analyzed_at: str
+
+
+class UrlAnalysisRequest(BaseModel):
+    url: str = Field(min_length=4, max_length=2048)
+
+
+class UrlAnalysisResponse(BaseModel):
+    analysis_type: Literal["url"] = "url"
+    host: str | None = None
+    risk_label: RiskLabel
+    summary: str
+    categories: list[str]
+    findings: list[Finding]
+    not_verified: list[str]
+    next_steps: list[str]
+    limitations: str
+    engine_version: str
+    ml_model: str
+    analyzed_at: str

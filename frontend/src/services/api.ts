@@ -56,3 +56,21 @@ export async function analyzeText(text: string): Promise<AnalysisResult> {
   }
   return data
 }
+
+export async function analyzeUrl(url: string): Promise<AnalysisResult> {
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/api/analyses/url`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    })
+  } catch {
+    throw new Error('Could not reach the server. No result was produced, so please do not assume the link is safe.')
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error ?? 'Something went wrong. Please try again.')
+  }
+  return data
+}

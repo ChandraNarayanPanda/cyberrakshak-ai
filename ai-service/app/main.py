@@ -3,9 +3,11 @@
 from fastapi import FastAPI
 
 from app.api.text import router as text_router
+from app.api.url import router as url_router
 
-app = FastAPI(title="CyberRakshak AI Service", version="0.2.0")
+app = FastAPI(title="CyberRakshak AI Service", version="0.3.0")
 app.include_router(text_router)
+app.include_router(url_router)
 
 
 @app.get("/api/v1/health")

@@ -45,7 +45,7 @@ export default function AnalysisReport({ result }: { result: AnalysisResult }) {
                 <div className="mt-3 space-y-2 text-sm text-slate-300">
                   <p><span className="text-slate-400">Why it matters:</span> {f.explanation}</p>
                   <div>
-                    <p className="text-slate-400">Evidence found in the message:</p>
+                    <p className="text-slate-400">Evidence found:</p>
                     <ul className="mt-1 list-disc pl-5">
                       {f.evidence.map((e, i) => (
                         <li key={i} className="font-mono text-cyan-200">“{e}”</li>
@@ -80,9 +80,10 @@ export default function AnalysisReport({ result }: { result: AnalysisResult }) {
           Rules {result.engine_version} · ML model: {result.ml_model} · {new Date(result.analyzed_at).toLocaleString()}
         </p>
         <p className="mt-2">
-          Privacy: your original message is not stored. Only the result summary is kept, and it is deleted automatically after 30 days.
+          Privacy: what you submitted is not stored. Only the result summary is kept, and it is deleted automatically after 30 days.
         </p>
       </div>
     </div>
   )
 }
+
