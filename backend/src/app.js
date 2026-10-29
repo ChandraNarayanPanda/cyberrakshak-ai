@@ -1,7 +1,8 @@
-const express = require('express');
+﻿const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
+const analysisRoutes = require('./routes/analysisRoutes');
 
 const app = express();
 
@@ -17,6 +18,8 @@ app.get('/api/health', (req, res) => {
     time: new Date().toISOString(),
   });
 });
+
+app.use('/api/analyses', analysisRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
