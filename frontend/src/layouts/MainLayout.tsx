@@ -31,6 +31,7 @@ export default function MainLayout() {
           <div className="flex flex-wrap items-center gap-1">
             <NavLink to="/" className={linkClass} end>Home</NavLink>
             <NavLink to="/analyze" className={linkClass}>Analyze</NavLink>
+            <NavLink to="/jobguard" className={linkClass}>JobGuard</NavLink>
             <NavLink to="/emergency" className={linkClass}>Emergency</NavLink>
             {user ? (
               <>
@@ -62,4 +63,5 @@ export default function MainLayout() {
     </div>
   )
 }
+
 

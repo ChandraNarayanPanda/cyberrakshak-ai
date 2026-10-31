@@ -56,3 +56,41 @@ class UrlAnalysisResponse(BaseModel):
     engine_version: str
     ml_model: str
     analyzed_at: str
+
+
+class JobAnalysisRequest(BaseModel):
+    description: str = Field(min_length=15, max_length=5000)
+    company_name: str | None = Field(default=None, max_length=120)
+    job_title: str | None = Field(default=None, max_length=120)
+    recruiter_email: str | None = Field(default=None, max_length=254)
+    job_url: str | None = Field(default=None, max_length=2048)
+
+
+class Claim(BaseModel):
+    label: str
+    value: str
+    source: Literal["you_entered", "found_in_text"]
+
+
+class Check(BaseModel):
+    name: str
+    status: Literal["no_issue_found", "concern", "not_checked"]
+    detail: str
+
+
+class JobAnalysisResponse(BaseModel):
+    analysis_type: Literal["job"] = "job"
+    risk_label: RiskLabel
+    summary: str
+    categories: list[str]
+    findings: list[Finding]
+    claims: list[Claim]
+    checks: list[Check]
+    missing_evidence: list[str]
+    checklist: list[str]
+    not_verified: list[str]
+    next_steps: list[str]
+    limitations: str
+    engine_version: str
+    ml_model: str
+    analyzed_at: str

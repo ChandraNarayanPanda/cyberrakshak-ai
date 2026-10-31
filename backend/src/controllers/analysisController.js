@@ -1,6 +1,6 @@
 ﻿const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
-const { analyzeText, analyzeUrl } = require('../services/aiClient');
+const { analyzeText, analyzeUrl, analyzeJob } = require('../services/aiClient');
 
 const UNAVAILABLE =
   'The analysis service is unavailable right now. No result was produced, so please do not assume it is safe.';
@@ -89,3 +89,28 @@ async function deleteMine(req, res) {
 }
 
 module.exports = { createTextAnalysis, createUrlAnalysis, listMine, deleteMine };
+
+
+async function createJobAnalysis(req, res) {
+  const b = req.body || {};
+  const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+  const description = clean(b.description, 5000);
+  if (description.length < 15) {
+    return res.status(400).json({ error: 'Please paste the job offer or the recruiter message (at least a sentence or two).' });
+  }
+
+  const payload = { description };
+  const company = clean(b.company_name, 120);
+  const title = clean(b.job_title, 120);
+  const email = clean(b.recruiter_email, 254);
+  const url = clean(b.job_url, 2048);
+  if (company) payload.company_name = company;
+  if (title) payload.job_title = title;
+  if (email) payload.recruiter_email = email;
+  if (url) payload.job_url = url;
+
+  return run(req, res, 'job', () => analyzeJob(payload));
+}
+
+module.exports.createJobAnalysis = createJobAnalysis;

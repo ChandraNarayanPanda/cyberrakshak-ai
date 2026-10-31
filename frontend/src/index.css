@@ -117,3 +117,5 @@ body {
 .pop-in { animation: pop-in 0.25s ease-out both; }
 .wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.2s ease-in-out infinite; }
 .typing-dot { animation: typing 1.2s ease-in-out infinite; }
+
+* { scrollbar-width: thin; scrollbar-color: #1e3a5f #070f1f; }

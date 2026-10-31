@@ -6,6 +6,7 @@ import Emergency from './pages/Emergency'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import MyReports from './pages/MyReports'
+import JobGuard from './pages/JobGuard'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -18,8 +19,10 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/my-reports" element={<MyReports />} />
+        <Route path="/jobguard" element={<JobGuard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )
 }
+

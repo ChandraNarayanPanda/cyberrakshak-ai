@@ -108,7 +108,7 @@ export const logoutUser = () => call<{ ok: boolean }>('/api/auth/logout', { meth
 
 export type ReportSummary = {
   id: string
-  inputType: 'text' | 'url'
+  inputType: 'text' | 'url' | 'job'
   riskLabel: AnalysisResult['risk_label']
   categories: string[]
   findings: { title: string; severity: 'high' | 'medium' | 'low' }[]
@@ -119,3 +119,19 @@ export type ReportSummary = {
 export const getMyReports = () => call<{ reports: ReportSummary[] }>('/api/analyses/mine')
 
 export const deleteReport = (id: string) => call<{ ok: boolean }>(`/api/analyses/${id}`, { method: 'DELETE' })
+
+export type JobClaim = { label: string; value: string; source: 'you_entered' | 'found_in_text' }
+export type JobCheck = { name: string; status: 'no_issue_found' | 'concern' | 'not_checked'; detail: string }
+export type JobExtras = { claims: JobClaim[]; checks: JobCheck[]; missing_evidence: string[]; checklist: string[] }
+
+export type JobInput = {
+  description: string
+  company_name?: string
+  job_title?: string
+  recruiter_email?: string
+  job_url?: string
+}
+
+export const analyzeJob = (input: JobInput) =>
+  call<AnalysisResult & JobExtras>('/api/analyses/job', { method: 'POST', body: JSON.stringify(input) })
+

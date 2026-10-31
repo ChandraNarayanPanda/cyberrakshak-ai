@@ -101,7 +101,7 @@ const INTENTS: Intent[] = [
     patterns: [/what is (this|cyberrakshak|the app)|about (this|the) (app|website|project|platform|site)|what does (it|this) do|purpose|tell me about/],
     reply: {
       text:
-        "**CyberRakshak AI** helps you stay safe from online scams. Today you can:\n• Paste a suspicious **message** and see the exact warning signs\n• Check a **link** for lookalike brands, shorteners and other red flags (we never open it)\n• Get step-by-step help if you think you were scammed\n• Make an account to keep a **private history** of your checks\n\nEvery warning shows its **evidence**, and we tell you what we could **not** verify. No tool can catch every scam, so it's a helper, not a guarantee.",
+        "**CyberRakshak AI** helps you stay safe from online scams. Today you can:\n• Paste a suspicious **message** and see the exact warning signs\n• JobGuard AI: checks job and internship offers\n• Check a **link** for lookalike brands, shorteners and other red flags (we never open it)\n• Get step-by-step help if you think you were scammed\n• Make an account to keep a **private history** of your checks\n\nEvery warning shows its **evidence**, and we tell you what we could **not** verify. No tool can catch every scam, so it's a helper, not a guarantee.",
       chips: ['Quick tour', 'How accurate is it?', 'What is coming soon?'],
     },
   },
@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• LinkShield: inspects links (we never open them)\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts and My Reports: private history you can delete\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• JobGuard AI (job and internship offers)\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub and a personal dashboard",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts and My Reports: private history you can delete\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub and a personal dashboard",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -196,8 +196,8 @@ const INTENTS: Intent[] = [
     patterns: [/\bjobs?\b|internship|recruit|offer letter|placement|registration fee|work from home|jobguard|hr (call|mail)|interview/],
     reply: {
       text:
-        "**JobGuard AI** (a dedicated job-offer checker) is **coming soon**. Today, you can paste a job offer into the **Message** tab, and it already flags fee requests, ID-document requests and unrealistic earnings.\n\n**Red flags to watch for:**\n• Any fee to apply, train or join. Real employers don't charge you.\n• Offers you didn't apply for, or interviews only on chat apps\n• Requests for Aadhaar, PAN or bank details before a verified offer\n• Pressure to pay or reply immediately\n\nVerify the company on its **official website** and contact HR through details you find yourself.",
-      links: [{ label: 'Check a job offer', to: '/analyze' }, { label: 'Paid a fee? Get help', to: '/emergency' }],
+        "**JobGuard AI** is live. Open **JobGuard** in the top bar, enter what you know (company, recruiter email, job link) and paste the offer text. It checks the email domain, links and wording, and gives you a checklist to verify the company yourself. It never decides alone that a company is real or fake.\n\n**Red flags to watch for:**\n• Any fee to apply, train or join. Real employers don't charge you.\n• Offers you didn't apply for, or interviews only on chat apps\n• Requests for Aadhaar, PAN or bank details before a verified offer\n• Pressure to pay or reply immediately\n\nVerify the company on its **official website** and contact HR through details you find yourself.",
+      links: [{ label: 'Open JobGuard', to: '/jobguard' }, { label: 'Paid a fee? Get help', to: '/emergency' }],
       chips: ['Scam safety tips', 'What is coming soon?'],
     },
   },
@@ -218,7 +218,7 @@ const INTENTS: Intent[] = [
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• JobGuard AI (job and internship offers)\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub (guides and quizzes)\n• Personal dashboard and privacy settings\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub (guides and quizzes)\n• Personal dashboard and privacy settings\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -310,3 +310,4 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+

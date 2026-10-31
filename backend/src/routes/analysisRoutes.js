@@ -1,6 +1,6 @@
 ﻿const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { createTextAnalysis, createUrlAnalysis, listMine, deleteMine } = require('../controllers/analysisController');
+const { createTextAnalysis, createUrlAnalysis, createJobAnalysis, listMine, deleteMine } = require('../controllers/analysisController');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -15,7 +15,9 @@ const limiter = rateLimit({
 
 router.post('/', limiter, optionalAuth, createTextAnalysis);
 router.post('/url', limiter, optionalAuth, createUrlAnalysis);
+router.post('/job', limiter, optionalAuth, createJobAnalysis);
 router.get('/mine', requireAuth, listMine);
 router.delete('/:id', requireAuth, deleteMine);
 
 module.exports = router;
+

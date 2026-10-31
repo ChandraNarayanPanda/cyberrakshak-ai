@@ -15,5 +15,7 @@ async function post(path, body) {
 
 const analyzeText = (text) => post('/api/v1/analyze/text', { text });
 const analyzeUrl = (url) => post('/api/v1/analyze/url', { url });
+const analyzeJob = (payload) => post('/api/v1/analyze/job-offer', payload);
 
-module.exports = { analyzeText, analyzeUrl };
+module.exports = { analyzeText, analyzeUrl, analyzeJob };
+

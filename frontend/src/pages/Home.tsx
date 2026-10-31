@@ -5,7 +5,7 @@ import BackendStatus from '../components/BackendStatus'
 const FEATURES = [
   { icon: '🔍', name: 'Scam Detection', text: 'Paste a suspicious SMS, email or WhatsApp message and see the exact words that raise concern.', live: true },
   { icon: '🔗', name: 'LinkShield', text: 'Inspect a link for lookalike brands, shorteners and IP addresses. We never open it.', live: true },
-  { icon: '💼', name: 'JobGuard AI', text: 'Check job and internship offers for fee requests and recruiter red flags.', live: false },
+  { icon: '💼', name: 'JobGuard AI', text: 'Check job and internship offers for fee requests and recruiter red flags.', live: true },
   { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', live: false },
   { icon: '📱', name: 'QR Safety Checker', text: 'Decode a QR code and examine where it leads before you scan or pay.', live: false },
   { icon: '🚨', name: 'Emergency Response', text: 'Step-by-step help if you think you were scammed, with India helpline 1930.', live: true },
@@ -111,13 +111,13 @@ export default function Home() {
       <section className="border-y border-white/10 bg-navy-900/50 py-16" aria-labelledby="jobguard">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2">
           <div>
-            <p className="text-sm text-cyan-glow">JobGuard AI · coming soon</p>
+            <p className="text-sm text-cyan-glow">JobGuard AI · live now</p>
             <h2 id="jobguard" className="mt-2 text-3xl font-bold">Fake job offers cost students real money.</h2>
             <p className="mt-3 text-slate-300">
-              Scammers ask for "registration fees" and ID documents before any real hiring happens. JobGuard AI will look for these signs and tell you how to verify the company yourself.
+              Scammers ask for "registration fees" and ID documents before any real hiring happens. JobGuard AI looks for these signs and gives you a checklist to verify the company yourself.
             </p>
-            <p className="mt-3 text-sm text-slate-500">The animation is an illustration, not a real detection result. Our message checker already flags fee requests today.</p>
-            <Link to="/analyze" className="mt-5 inline-block text-cyan-glow underline underline-offset-4">Try the message checker →</Link>
+            <p className="mt-3 text-sm text-slate-500">The animation is an illustration, not a real detection result.</p>
+            <Link to="/jobguard" className="mt-5 inline-block text-cyan-glow underline underline-offset-4">Check a job offer →</Link>
           </div>
           <div className="glow-card overflow-hidden rounded-2xl border border-white/10 p-1.5">
             <JobVideo />
@@ -164,4 +164,5 @@ export default function Home() {
     </>
   )
 }
+
 
