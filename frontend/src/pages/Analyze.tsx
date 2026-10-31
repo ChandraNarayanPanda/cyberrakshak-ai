@@ -34,14 +34,14 @@ export default function Analyze() {
 
   const tabClass = (active: boolean) =>
     `rounded-md px-4 py-2 text-sm font-medium ${
-      active ? 'bg-blue-600 text-white' : 'border border-slate-700 text-slate-300 hover:text-white'
+      active ? 'bg-electric text-white' : 'border border-slate-700 text-slate-300 hover:text-white'
     }`
 
   const empty = mode === 'text' ? text.trim().length === 0 : link.trim().length === 0
 
   return (
-    <section>
-      <h1 className="text-3xl font-bold">Analyze suspicious content</h1>
+    <section className="mx-auto max-w-4xl px-6 py-10">
+      <h1 className="text-3xl font-bold">Analyze <span className="text-gradient">suspicious content</span></h1>
       <p className="mt-2 text-slate-300">
         Never paste real passwords, OTPs or card numbers.
       </p>
@@ -55,7 +55,7 @@ export default function Analyze() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6">
+      <form onSubmit={handleSubmit} className="glow-card mt-6 rounded-xl border border-white/10 bg-navy-900/70 p-5">
         {mode === 'text' ? (
           <>
             <label htmlFor="message" className="block text-sm text-slate-300">Message text (SMS, email, WhatsApp, job offer)</label>
@@ -66,7 +66,7 @@ export default function Analyze() {
               maxLength={5000}
               rows={8}
               placeholder="Paste the message here…"
-              className="mt-2 w-full rounded-md border border-slate-700 bg-slate-900 p-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
+              className="mt-2 w-full rounded-md border border-slate-700 bg-navy-950 p-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
             />
             <div className="mt-1 text-right text-xs text-slate-500">{text.length} / 5000</div>
           </>
@@ -80,7 +80,7 @@ export default function Analyze() {
               onChange={(e) => setLink(e.target.value)}
               maxLength={2048}
               placeholder="https://example.com/page"
-              className="mt-2 w-full rounded-md border border-slate-700 bg-slate-900 p-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
+              className="mt-2 w-full rounded-md border border-slate-700 bg-navy-950 p-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
             />
             <p className="mt-2 text-xs text-slate-500">
               We never open the link. We only inspect the text of the address.
@@ -90,7 +90,7 @@ export default function Analyze() {
         <button
           type="submit"
           disabled={loading || empty}
-          className="mt-3 rounded-md bg-blue-600 px-5 py-2.5 font-medium hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-3 rounded-md bg-electric px-5 py-2.5 font-medium hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? 'Analyzing…' : 'Analyze'}
         </button>
@@ -106,3 +106,5 @@ export default function Analyze() {
     </section>
   )
 }
+
+

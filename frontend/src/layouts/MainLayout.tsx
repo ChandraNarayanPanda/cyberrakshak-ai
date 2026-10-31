@@ -1,33 +1,65 @@
-import { NavLink, Outlet } from 'react-router-dom'
+﻿import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import Logo from '../components/Logo'
+import ChatBot from '../components/ChatBot'
+import { useAuth } from '../context/AuthContext'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `px-3 py-2 rounded-md text-sm ${
-    isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+  `rounded-md px-3 py-2 text-sm transition-colors ${
+    isActive ? 'bg-electric/20 text-cyan-glow' : 'text-slate-300 hover:text-white'
   }`
 
 export default function MainLayout() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout()
+    navigate('/')
+  }
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="border-b border-slate-800">
-        <nav className="max-w-6xl mx-auto flex items-center justify-between p-4">
-          <span className="text-lg font-bold">
-            🛡️ Cyber<span className="text-cyan-300">Rakshak</span> AI
-          </span>
-          <div className="flex gap-2">
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-electric focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/80 backdrop-blur">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 p-4" aria-label="Main">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold">
+            <Logo />
+            <span>Cyber<span className="text-gradient">Rakshak</span> AI</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-1">
             <NavLink to="/" className={linkClass} end>Home</NavLink>
             <NavLink to="/analyze" className={linkClass}>Analyze</NavLink>
             <NavLink to="/emergency" className={linkClass}>Emergency</NavLink>
+            {user ? (
+              <>
+                <NavLink to="/my-reports" className={linkClass}>My Reports</NavLink>
+                <span className="hidden px-2 text-sm text-slate-400 sm:inline">Hi, {user.displayName}</span>
+                <button type="button" onClick={handleLogout} className="rounded-md border border-white/20 px-3 py-1.5 text-sm hover:border-cyan-glow hover:text-cyan-glow">
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={linkClass}>Log in</NavLink>
+                <Link to="/register" className="rounded-md bg-electric px-3 py-1.5 text-sm font-medium hover:bg-blue-500">Sign up</Link>
+              </>
+            )}
           </div>
         </nav>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full p-6">
+      <main id="main" className="flex-1">
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-800 p-4 text-center text-xs text-slate-500">
-        CyberRakshak AI · Under construction · No tool can detect every scam.
+      <ChatBot />
+      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-slate-500">
+        <p>CyberRakshak AI · Under construction · No tool can detect every scam.</p>
+        <p className="mt-1">In India, if you have been defrauded, call 1930 or visit cybercrime.gov.in.</p>
       </footer>
     </div>
   )
 }
+

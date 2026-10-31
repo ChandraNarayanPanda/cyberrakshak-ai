@@ -44,6 +44,7 @@ export async function analyzeText(text: string): Promise<AnalysisResult> {
   try {
     res = await fetch(`${API_URL}/api/analyses`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     })
@@ -62,6 +63,7 @@ export async function analyzeUrl(url: string): Promise<AnalysisResult> {
   try {
     res = await fetch(`${API_URL}/api/analyses/url`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
     })
@@ -74,3 +76,46 @@ export async function analyzeUrl(url: string): Promise<AnalysisResult> {
   }
   return data
 }
+
+
+export type User = { id: string; displayName: string; email: string; role: string }
+
+async function call<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    })
+  } catch {
+    throw new Error('Could not reach the server. Please try again.')
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.')
+  return data as T
+}
+
+export const getMe = () => call<{ user: User | null }>('/api/auth/me')
+
+export const registerUser = (displayName: string, email: string, password: string) =>
+  call<{ user: User }>('/api/auth/register', { method: 'POST', body: JSON.stringify({ displayName, email, password }) })
+
+export const loginUser = (email: string, password: string) =>
+  call<{ user: User }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+
+export const logoutUser = () => call<{ ok: boolean }>('/api/auth/logout', { method: 'POST' })
+
+export type ReportSummary = {
+  id: string
+  inputType: 'text' | 'url'
+  riskLabel: AnalysisResult['risk_label']
+  categories: string[]
+  findings: { title: string; severity: 'high' | 'medium' | 'low' }[]
+  createdAt: string
+  expiresAt: string
+}
+
+export const getMyReports = () => call<{ reports: ReportSummary[] }>('/api/analyses/mine')
+
+export const deleteReport = (id: string) => call<{ ok: boolean }>(`/api/analyses/${id}`, { method: 'DELETE' })
