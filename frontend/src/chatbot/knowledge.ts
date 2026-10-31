@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts and My Reports: private history you can delete\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub and a personal dashboard",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -218,7 +218,7 @@ const INTENTS: Intent[] = [
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub (guides and quizzes)\n• Personal dashboard and privacy settings\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub (guides and quizzes)\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -272,7 +272,17 @@ const INTENTS: Intent[] = [
       chips: ['How do I sign up?', 'Quick tour'],
     },
   },
-]
+  {
+    id: 'dashboard',
+    priority: 17,
+    patterns: [/dashboard|statistics|my stats|export (my )?data|download (my )?data|delete (my )?(account|data|reports?)|retention|privacy (center|centre|settings)|don'?t save|stop saving|turn off saving/],
+    reply: {
+      text:
+        "When you are logged in, two pages help you stay in control:\n\n**Dashboard**: your real counts (total checks, last 7 days, results by risk and category, a 14-day chart and recent checks). A new account shows an honest empty state.\n\n**Privacy Center**:\n1. Turn saving of results on or off.\n2. Choose how long new reports are kept: 7, 30 or 90 days.\n3. Download all your data as a file.\n4. Delete all your reports.\n5. Delete your account (needs your password).\n\nGuests can still analyze without an account.",
+      links: [{ label: 'Open Dashboard', to: '/dashboard' }, { label: 'Open Privacy Center', to: '/privacy-center' }],
+      chips: ['Is my data private?', 'How do I sign up?'],
+    },
+  },]
 
 export const PASTE_REPLY: BotReply = {
   text:
@@ -310,4 +320,5 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
 

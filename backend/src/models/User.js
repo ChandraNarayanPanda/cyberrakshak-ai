@@ -6,6 +6,10 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   status: { type: String, enum: ['active', 'disabled'], default: 'active' },
+  preferences: {
+    retentionDays: { type: Number, enum: [7, 30, 90], default: 30 },
+    saveReports: { type: Boolean, default: true },
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

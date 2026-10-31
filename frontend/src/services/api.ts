@@ -135,3 +135,28 @@ export type JobInput = {
 export const analyzeJob = (input: JobInput) =>
   call<AnalysisResult & JobExtras>('/api/analyses/job', { method: 'POST', body: JSON.stringify(input) })
 
+
+export type Preferences = { retentionDays: 7 | 30 | 90; saveReports: boolean }
+
+export type Summary = {
+  total: number
+  last7Days: number
+  byRisk: Record<string, number>
+  byType: Record<string, number>
+  byCategory: { name: string; count: number }[]
+  daily: { date: string; count: number }[]
+  recent: ReportSummary[]
+  preferences: Preferences
+}
+
+export const getSummary = () => call<Summary>('/api/me/summary')
+
+export const updatePreferences = (p: Partial<Preferences>) =>
+  call<{ preferences: Preferences }>('/api/me/preferences', { method: 'PATCH', body: JSON.stringify(p) })
+
+export const exportMyData = () => call<Record<string, unknown>>('/api/me/export')
+
+export const deleteAllReports = () => call<{ ok: boolean; deleted: number }>('/api/me/reports', { method: 'DELETE' })
+
+export const deleteAccount = (password: string) =>
+  call<{ ok: boolean }>('/api/me', { method: 'DELETE', body: JSON.stringify({ password }) })

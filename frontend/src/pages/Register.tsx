@@ -17,7 +17,7 @@ export default function Register() {
     setError(null)
     try {
       await register(name, email, password)
-      navigate('/my-reports')
+      navigate('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
@@ -51,3 +51,4 @@ export default function Register() {
     </section>
   )
 }
+

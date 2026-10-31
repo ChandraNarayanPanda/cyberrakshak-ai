@@ -35,6 +35,7 @@ export default function MainLayout() {
             <NavLink to="/emergency" className={linkClass}>Emergency</NavLink>
             {user ? (
               <>
+                <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
                 <NavLink to="/my-reports" className={linkClass}>My Reports</NavLink>
                 <span className="hidden px-2 text-sm text-slate-400 sm:inline">Hi, {user.displayName}</span>
                 <button type="button" onClick={handleLogout} className="rounded-md border border-white/20 px-3 py-1.5 text-sm hover:border-cyan-glow hover:text-cyan-glow">
@@ -59,9 +60,11 @@ export default function MainLayout() {
       <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-slate-500">
         <p>CyberRakshak AI · Under construction · No tool can detect every scam.</p>
         <p className="mt-1">In India, if you have been defrauded, call 1930 or visit cybercrime.gov.in.</p>
+        <p className="mt-2"><Link to="/privacy-center" className="underline hover:text-cyan-glow">Privacy Center</Link></p>
       </footer>
     </div>
   )
 }
+
 
 

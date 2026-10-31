@@ -16,7 +16,7 @@ export default function Login() {
     setError(null)
     try {
       await login(email, password)
-      navigate('/my-reports')
+      navigate('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
@@ -45,3 +45,4 @@ export default function Login() {
     </section>
   )
 }
+
