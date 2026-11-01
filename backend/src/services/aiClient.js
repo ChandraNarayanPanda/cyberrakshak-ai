@@ -1,5 +1,16 @@
 ﻿const AI_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 
+async function parse(res) {
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(`AI service responded with status ${res.status}`);
+    err.status = res.status;
+    err.detail = typeof body.detail === 'string' ? body.detail : undefined;
+    throw err;
+  }
+  return res.json();
+}
+
 async function post(path, body) {
   const res = await fetch(`${AI_URL}${path}`, {
     method: 'POST',
@@ -7,15 +18,23 @@ async function post(path, body) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   });
-  if (!res.ok) {
-    throw new Error(`AI service responded with status ${res.status}`);
-  }
-  return res.json();
+  return parse(res);
 }
 
 const analyzeText = (text) => post('/api/v1/analyze/text', { text });
 const analyzeUrl = (url) => post('/api/v1/analyze/url', { url });
 const analyzeJob = (payload) => post('/api/v1/analyze/job-offer', payload);
 
-module.exports = { analyzeText, analyzeUrl, analyzeJob };
+async function analyzeQr(buffer, mimeType, contextReceive) {
+  const form = new FormData();
+  form.append('image', new Blob([buffer], { type: mimeType }), 'upload');
+  form.append('context_receive', contextReceive ? 'true' : 'false');
+  const res = await fetch(`${AI_URL}/api/v1/analyze/qr`, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(25000),
+  });
+  return parse(res);
+}
 
+module.exports = { analyzeText, analyzeUrl, analyzeJob, analyzeQr };

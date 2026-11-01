@@ -1,6 +1,6 @@
 ﻿const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
-const { analyzeText, analyzeUrl, analyzeJob } = require('../services/aiClient');
+const { analyzeText, analyzeUrl, analyzeJob, analyzeQr } = require('../services/aiClient');
 
 const UNAVAILABLE =
   'The analysis service is unavailable right now. No result was produced, so please do not assume it is safe.';
@@ -12,6 +12,7 @@ async function run(req, res, inputType, callAi) {
     result = await callAi();
   } catch (err) {
     console.error('AI service error:', err.message);
+    if (err.status >= 400 && err.status < 500) return res.status(400).json({ error: err.detail || 'The submitted content could not be analyzed.' });
     return res.status(503).json({ error: UNAVAILABLE });
   }
 
@@ -120,3 +121,11 @@ async function deleteMine(req, res) {
 }
 
 module.exports = { createTextAnalysis, createUrlAnalysis, createJobAnalysis, listMine, deleteMine };
+
+
+async function createQrAnalysis(req, res) {
+  const contextReceive = !!req.body && req.body.context_receive === 'true';
+  return run(req, res, 'qr', () => analyzeQr(req.file.buffer, req.file.detectedType, contextReceive));
+}
+
+module.exports.createQrAnalysis = createQrAnalysis;

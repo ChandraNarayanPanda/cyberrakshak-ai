@@ -119,3 +119,10 @@ body {
 .typing-dot { animation: typing 1.2s ease-in-out infinite; }
 
 * { scrollbar-width: thin; scrollbar-color: #1e3a5f #070f1f; }
+
+@keyframes qa-sweep { from { transform: translateY(0); } to { transform: translateY(120px); } }
+@keyframes qa-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes qa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.qa-sweep { animation: qa-sweep 2.6s ease-in-out infinite alternate; }
+.qa-beam { animation: qa-pulse 2s ease-in-out infinite; }
+.qa-float { animation: qa-float 5s ease-in-out infinite; }

@@ -18,7 +18,7 @@ const BADGE = {
   unable_to_determine: 'border-slate-500 bg-slate-500/10 text-slate-300',
 } as const
 
-const TYPE_NAME: Record<string, string> = { text: 'Messages', url: 'Links', job: 'Job offers' }
+const TYPE_NAME: Record<string, string> = { text: 'Messages', url: 'Links', job: 'Job offers', qr: 'QR codes' }
 
 const HABITS = [
   'Turn on two-factor authentication for my email and banking apps',
@@ -192,3 +192,4 @@ export default function Dashboard() {
     </section>
   )
 }
+

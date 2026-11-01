@@ -72,7 +72,7 @@ export default function MyReports() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className={`rounded border px-2 py-0.5 text-xs ${label.style}`}>{label.text}</span>
-                  <span className="text-xs text-slate-400">{r.inputType === 'url' ? 'Link' : r.inputType === 'job' ? 'Job offer' : 'Message'} · {new Date(r.createdAt).toLocaleString()}</span>
+                  <span className="text-xs text-slate-400">{r.inputType === 'url' ? 'Link' : r.inputType === 'job' ? 'Job offer' : r.inputType === 'qr' ? 'QR code' : 'Message'} · {new Date(r.createdAt).toLocaleString()}</span>
                 </div>
                 <button type="button" onClick={() => remove(r.id)} className="rounded border border-white/20 px-3 py-1 text-xs hover:border-red-400 hover:text-red-300">Delete</button>
               </div>
@@ -91,4 +91,5 @@ export default function MyReports() {
     </section>
   )
 }
+
 

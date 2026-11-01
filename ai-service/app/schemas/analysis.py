@@ -94,3 +94,24 @@ class JobAnalysisResponse(BaseModel):
     engine_version: str
     ml_model: str
     analyzed_at: str
+
+
+class DecodedItem(BaseModel):
+    kind: str
+    raw: str
+    details: dict[str, str] = Field(default_factory=dict)
+
+
+class QrAnalysisResponse(BaseModel):
+    analysis_type: Literal["qr"] = "qr"
+    risk_label: RiskLabel
+    summary: str
+    categories: list[str]
+    findings: list[Finding]
+    decoded: list[DecodedItem]
+    not_verified: list[str]
+    next_steps: list[str]
+    limitations: str
+    engine_version: str
+    ml_model: str
+    analyzed_at: str

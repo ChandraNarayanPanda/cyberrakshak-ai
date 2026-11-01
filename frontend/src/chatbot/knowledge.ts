@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer\n• Cyber Awareness Hub",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -207,7 +207,7 @@ const INTENTS: Intent[] = [
     patterns: [/screenshot|ocr|\bqr\b|qr ?code|image|photo|\bpdf\b|audio|voice|deepfake|video/],
     reply: {
       text:
-        "The **Screenshot Analyzer** and **QR Safety Checker** are **coming soon**, so they don't work yet. For now:\n• For a screenshot, type or copy the message text into the **Message** tab.\n• For a QR code, never scan one to **receive** money. Scanning pays out. If a QR leads to a link, check that link in LinkShield.\n\nAudio and deepfake checks are further down the roadmap.",
+        "The **Screenshot Analyzer** is **coming soon**, so it doesn't work yet. For now:\n• For a screenshot, type or copy the message text into the **Message** tab.\n• For a QR code, never scan one to **receive** money. Scanning pays out. If a QR leads to a link, check that link in LinkShield.\n\nAudio and deepfake checks are further down the roadmap.",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['What is coming soon?'],
     },
@@ -218,7 +218,7 @@ const INTENTS: Intent[] = [
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer and QR Safety Checker\n• Cyber Awareness Hub (guides and quizzes)\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer\n• Cyber Awareness Hub (guides and quizzes)\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -282,6 +282,16 @@ const INTENTS: Intent[] = [
       links: [{ label: 'Open Dashboard', to: '/dashboard' }, { label: 'Open Privacy Center', to: '/privacy-center' }],
       chips: ['Is my data private?', 'How do I sign up?'],
     },
+  },  {
+    id: 'qr',
+    priority: 20,
+    patterns: [/\bqr\b|qr ?code|barcode|scan (a |the |this )?(code|to pay)|scan to receive/],
+    reply: {
+      text:
+        "The **QR Safety Checker** is live. To use it:\n\n1. Open **QR Checker** in the top bar.\n2. Upload a photo or screenshot of the QR code (PNG, JPEG or WEBP, up to 5 MB).\n3. Tick the box if someone told you to scan it to **receive** money, a refund or a prize.\n4. Click **Check this QR code**.\n5. Read what the code contains, then the warning signs.\n\nFor links it runs LinkShield. For UPI codes it shows the payee and amount. Nothing is opened or paid, and your image is not stored.\n\n**Remember:** scanning a UPI QR and approving it always sends money **out**. You never scan anything to receive money.",
+      links: [{ label: 'Open QR Checker', to: '/qr' }],
+      chips: ['Scam safety tips', 'Is my data private?'],
+    },
   },]
 
 export const PASTE_REPLY: BotReply = {
@@ -320,5 +330,6 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
 
 

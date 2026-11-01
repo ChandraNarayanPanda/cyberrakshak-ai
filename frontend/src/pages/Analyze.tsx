@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { analyzeText, analyzeUrl, type AnalysisResult } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 
@@ -43,7 +44,7 @@ export default function Analyze() {
     <section className="mx-auto max-w-4xl px-6 py-10">
       <h1 className="text-3xl font-bold">Analyze <span className="text-gradient">suspicious content</span></h1>
       <p className="mt-2 text-slate-300">
-        Never paste real passwords, OTPs or card numbers.
+        Never paste real passwords, OTPs or card numbers. Got a QR code? <Link to="/qr" className="text-cyan-glow underline">Use the QR Safety Checker</Link>.
       </p>
 
       <div className="mt-5 flex gap-2" role="tablist" aria-label="What do you want to check?">
@@ -106,5 +107,6 @@ export default function Analyze() {
     </section>
   )
 }
+
 
 
