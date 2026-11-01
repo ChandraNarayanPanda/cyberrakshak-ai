@@ -115,3 +115,25 @@ class QrAnalysisResponse(BaseModel):
     engine_version: str
     ml_model: str
     analyzed_at: str
+
+
+class OcrInfo(BaseModel):
+    lines: int
+    confidence: float
+    engine: str
+
+
+class ScreenshotAnalysisResponse(BaseModel):
+    analysis_type: Literal["screenshot"] = "screenshot"
+    risk_label: RiskLabel
+    summary: str
+    categories: list[str]
+    findings: list[Finding]
+    extracted_text: str
+    ocr: OcrInfo
+    not_verified: list[str]
+    next_steps: list[str]
+    limitations: str
+    engine_version: str
+    ml_model: str
+    analyzed_at: str

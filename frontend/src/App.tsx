@@ -8,6 +8,10 @@ import Register from './pages/Register'
 import MyReports from './pages/MyReports'
 import JobGuard from './pages/JobGuard'
 import QrChecker from './pages/QrChecker'
+import ScreenshotChecker from './pages/ScreenshotChecker'
+import Awareness from './pages/Awareness'
+import GuidePage from './pages/GuidePage'
+import Quiz from './pages/Quiz'
 import Dashboard from './pages/Dashboard'
 import PrivacyCenter from './pages/PrivacyCenter'
 import NotFound from './pages/NotFound'
@@ -24,6 +28,10 @@ export default function App() {
         <Route path="/my-reports" element={<MyReports />} />
         <Route path="/jobguard" element={<JobGuard />} />
         <Route path="/qr" element={<QrChecker />} />
+        <Route path="/screenshot" element={<ScreenshotChecker />} />
+        <Route path="/awareness" element={<Awareness />} />
+        <Route path="/awareness/quiz" element={<Quiz />} />
+        <Route path="/awareness/:slug" element={<GuidePage />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/privacy-center" element={<PrivacyCenter />} />
         <Route path="*" element={<NotFound />} />
@@ -31,6 +39,8 @@ export default function App() {
     </Routes>
   )
 }
+
+
 
 
 

@@ -108,7 +108,7 @@ export const logoutUser = () => call<{ ok: boolean }>('/api/auth/logout', { meth
 
 export type ReportSummary = {
   id: string
-  inputType: 'text' | 'url' | 'job' | 'qr'
+  inputType: 'text' | 'url' | 'job' | 'qr' | 'screenshot'
   riskLabel: AnalysisResult['risk_label']
   categories: string[]
   findings: { title: string; severity: 'high' | 'medium' | 'low' }[]
@@ -172,6 +172,23 @@ export async function analyzeQr(file: File, contextReceive: boolean): Promise<An
     res = await fetch(`${API_URL}/api/analyses/qr`, { method: 'POST', credentials: 'include', body: form })
   } catch {
     throw new Error('Could not reach the server. No result was produced, so please do not assume the QR code is safe.')
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.')
+  return data
+}
+
+
+export type ScreenshotExtras = { extracted_text: string; ocr: { lines: number; confidence: number; engine: string } }
+
+export async function analyzeScreenshot(file: File): Promise<AnalysisResult & ScreenshotExtras> {
+  const form = new FormData()
+  form.append('image', file)
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/api/analyses/screenshot`, { method: 'POST', credentials: 'include', body: form })
+  } catch {
+    throw new Error('Could not reach the server. No result was produced, so please do not assume the message is safe.')
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.')

@@ -1,6 +1,6 @@
 ﻿const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { createTextAnalysis, createUrlAnalysis, createJobAnalysis, createQrAnalysis, listMine, deleteMine } = require('../controllers/analysisController');
+const { createTextAnalysis, createUrlAnalysis, createJobAnalysis, createQrAnalysis, createScreenshotAnalysis, listMine, deleteMine } = require('../controllers/analysisController');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 const { handleUpload } = require('../middleware/upload');
 
@@ -21,6 +21,17 @@ router.post('/qr', limiter, optionalAuth, handleUpload, createQrAnalysis);
 router.get('/mine', requireAuth, listMine);
 router.delete('/:id', requireAuth, deleteMine);
 
+const heavyLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a minute and try again.' },
+});
+
+router.post('/screenshot', heavyLimiter, optionalAuth, handleUpload, createScreenshotAnalysis);
+
 module.exports = router;
+
 
 

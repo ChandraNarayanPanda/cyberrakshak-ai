@@ -1,6 +1,14 @@
-fastapi
+﻿fastapi
 uvicorn[standard]
 python-multipart
 opencv-python-headless
 pillow
 numpy
+
+rapidocr-onnxruntime==1.2.3
+onnxruntime
+pyclipper
+shapely
+pyyaml
+six
+tqdm

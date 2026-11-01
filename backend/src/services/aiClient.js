@@ -37,4 +37,16 @@ async function analyzeQr(buffer, mimeType, contextReceive) {
   return parse(res);
 }
 
-module.exports = { analyzeText, analyzeUrl, analyzeJob, analyzeQr };
+async function analyzeScreenshot(buffer, mimeType) {
+  const form = new FormData();
+  form.append('image', new Blob([buffer], { type: mimeType }), 'upload');
+  const res = await fetch(`${AI_URL}/api/v1/analyze/image`, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(60000),
+  });
+  return parse(res);
+}
+
+module.exports = { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
+

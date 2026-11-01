@@ -1,6 +1,6 @@
 ﻿const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
-const { analyzeText, analyzeUrl, analyzeJob, analyzeQr } = require('../services/aiClient');
+const { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot } = require('../services/aiClient');
 
 const UNAVAILABLE =
   'The analysis service is unavailable right now. No result was produced, so please do not assume it is safe.';
@@ -129,3 +129,10 @@ async function createQrAnalysis(req, res) {
 }
 
 module.exports.createQrAnalysis = createQrAnalysis;
+
+
+async function createScreenshotAnalysis(req, res) {
+  return run(req, res, 'screenshot', () => analyzeScreenshot(req.file.buffer, req.file.detectedType));
+}
+
+module.exports.createScreenshotAnalysis = createScreenshotAnalysis;

@@ -6,11 +6,11 @@ const FEATURES = [
   { icon: '🔍', name: 'Scam Detection', text: 'Paste a suspicious SMS, email or WhatsApp message and see the exact words that raise concern.', live: true },
   { icon: '🔗', name: 'LinkShield', text: 'Inspect a link for lookalike brands, shorteners and IP addresses. We never open it.', live: true },
   { icon: '💼', name: 'JobGuard AI', text: 'Check job and internship offers for fee requests and recruiter red flags.', live: true },
-  { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', live: false },
+  { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', live: true },
   { icon: '📱', name: 'QR Safety Checker', text: 'Decode a QR code and examine where it leads before you scan or pay.', live: true },
   { icon: '🚨', name: 'Emergency Response', text: 'Step-by-step help if you think you were scammed, with India helpline 1930.', live: true },
   { icon: '🧠', name: 'Explainable AI', text: 'Every warning shows its evidence and what could not be verified.', live: true },
-  { icon: '📚', name: 'Cyber Awareness Hub', text: 'Learn how modern scams work so you can spot them early.', live: false },
+  { icon: '📚', name: 'Cyber Awareness Hub', text: 'Learn how modern scams work so you can spot them early.', live: true },
 ]
 
 function JobVideo() {
@@ -164,6 +164,8 @@ export default function Home() {
     </>
   )
 }
+
+
 
 
 

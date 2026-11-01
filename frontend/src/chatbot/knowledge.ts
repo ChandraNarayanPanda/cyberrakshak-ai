@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Screenshot Analyzer\n• Cyber Awareness Hub",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Link checks against threat databases\n• Community scam reports",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -202,23 +202,12 @@ const INTENTS: Intent[] = [
     },
   },
   {
-    id: 'media',
-    priority: 14,
-    patterns: [/screenshot|ocr|\bqr\b|qr ?code|image|photo|\bpdf\b|audio|voice|deepfake|video/],
-    reply: {
-      text:
-        "The **Screenshot Analyzer** is **coming soon**, so it doesn't work yet. For now:\n• For a screenshot, type or copy the message text into the **Message** tab.\n• For a QR code, never scan one to **receive** money. Scanning pays out. If a QR leads to a link, check that link in LinkShield.\n\nAudio and deepfake checks are further down the roadmap.",
-      links: [{ label: 'Open Analyze', to: '/analyze' }],
-      chips: ['What is coming soon?'],
-    },
-  },
-  {
     id: 'soon',
     priority: 14,
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• Screenshot Analyzer\n• Cyber Awareness Hub (guides and quizzes)\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -292,6 +281,37 @@ const INTENTS: Intent[] = [
       links: [{ label: 'Open QR Checker', to: '/qr' }],
       chips: ['Scam safety tips', 'Is my data private?'],
     },
+  },  {
+    id: 'screenshot',
+    priority: 21,
+    patterns: [/screenshot|\bocr\b|\bimages?\b|\bphotos?\b|chat (picture|image)|read (the )?text/],
+    reply: {
+      text:
+        "You can check pictures in two ways:\n\n**Screenshot Analyzer** (for chats, SMS and offers):\n1. Open **Tools** then **Screenshot Analyzer**.\n2. Upload, drag in or paste (Ctrl + V) your screenshot, or try a sample.\n3. Click **Read and check**.\n4. Compare the **text we read** with your image, because OCR can make mistakes.\n5. Read the warning signs and next steps.\n\nCard, Aadhaar and PAN numbers, one-time codes and most of each phone number are hidden first. English text only.\n\n**QR Checker** is for photos of QR codes.",
+      links: [{ label: 'Open Screenshot Analyzer', to: '/screenshot' }, { label: 'Open QR Checker', to: '/qr' }],
+      chips: ['Is my data private?', 'How accurate is it?'],
+    },
+  },
+  {
+    id: 'later_media',
+    priority: 14,
+    patterns: [/\bpdf\b|audio|voice (note|message|call)|deepfake|video call|document/],
+    reply: {
+      text:
+        "**PDF, audio and deepfake checks** are **coming soon**, so they don't work yet. For now:\n• Type or paste any message text into the **Message** checker.\n• Use the **Screenshot Analyzer** for pictures of chats, and the **QR Checker** for QR codes.\n\nI'll only call a feature \"working\" once it really is.",
+      links: [{ label: 'Open Analyze', to: '/analyze' }],
+      chips: ['What is coming soon?'],
+    },
+  },  {
+    id: 'awareness',
+    priority: 22,
+    patterns: [/awareness|\bquiz\b|\blearn\b|lessons?|guides? (on|about|to)|scam guides?|educat|\bteach\b/],
+    reply: {
+      text:
+        "The **Cyber Awareness Hub** is live. Open **Learn** in the top bar.\n\n• **8 guides**: fake jobs, UPI and QR scams, KYC and OTP phishing, task scams, \"digital arrest\", investment lures, blackmail, and fake customer care.\n• Each one explains how the scam works, the **red flags**, what to do, and what to do if it already happened.\n• A **safety quiz** with an explanation after every answer. It runs in your browser and saves nothing.",
+      links: [{ label: 'Open the guides', to: '/awareness' }, { label: 'Take the quiz', to: '/awareness/quiz' }],
+      chips: ['Scam safety tips', 'I think I was scammed'],
+    },
   },]
 
 export const PASTE_REPLY: BotReply = {
@@ -330,6 +350,8 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
+
 
 
 
