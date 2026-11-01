@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { analyzeQr, type AnalysisResult, type DecodedItem } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
+import { Link } from 'react-router-dom'
 import QrScanArt from '../components/QrScanArt'
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -207,6 +208,9 @@ export default function QrChecker() {
                       </dl>
                     )}
                     <p className="mt-3 text-xs text-slate-500">Shown as text only. Nothing was opened or paid.</p>
+                    {d.kind === 'url' && (
+                      <Link to={`/analyze?link=${encodeURIComponent(d.raw)}`} className="mt-3 inline-block text-sm text-cyan-glow underline">Check this link in LinkShield (with the optional Google check) →</Link>
+                    )}
                   </div>
                 ))}
               </div>
@@ -218,4 +222,5 @@ export default function QrChecker() {
     </section>
   )
 }
+
 

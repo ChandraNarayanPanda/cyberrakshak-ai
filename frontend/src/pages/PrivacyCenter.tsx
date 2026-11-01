@@ -90,7 +90,7 @@ export default function PrivacyCenter() {
           <li>Your name, email and a <strong>hashed</strong> password (never the password itself).</li>
           <li>For each saved check: the result label, categories, warning titles and short evidence snippets (long numbers are hidden).</li>
           <li><strong>Not stored:</strong> the full message, offer text or link you submitted.</li>
-          <li>Data is kept in a cloud database (MongoDB Atlas). Checks are analyzed by our own servers, and links are never opened.</li>
+          <li>Data is kept in a cloud database (MongoDB Atlas). Checks are analyzed by our own servers, and links are never opened. <strong>One exception, only if you tick it:</strong> the optional reputation check sends that link's address to Google Safe Browsing.</li>
         </ul>
       </div>
 
@@ -139,3 +139,4 @@ export default function PrivacyCenter() {
     </section>
   )
 }
+

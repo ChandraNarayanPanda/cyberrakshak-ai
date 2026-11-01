@@ -27,7 +27,7 @@ export type Finding = {
 export type AnalysisResult = {
   id: string | null
   saved: boolean
-  risk_label: 'high_concern' | 'caution' | 'no_significant_indicators' | 'unable_to_determine'
+  risk_label: 'flagged_unsafe' | 'high_concern' | 'caution' | 'no_significant_indicators' | 'unable_to_determine'
   summary: string
   categories: string[]
   findings: Finding[]
@@ -58,14 +58,14 @@ export async function analyzeText(text: string): Promise<AnalysisResult> {
   return data
 }
 
-export async function analyzeUrl(url: string): Promise<AnalysisResult> {
+export async function analyzeUrl(url: string, checkReputation = false): Promise<AnalysisResult & Partial<UrlExtras>> {
   let res: Response
   try {
     res = await fetch(`${API_URL}/api/analyses/url`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, check_reputation: checkReputation }),
     })
   } catch {
     throw new Error('Could not reach the server. No result was produced, so please do not assume the link is safe.')
@@ -195,3 +195,14 @@ export async function analyzeScreenshot(file: File): Promise<AnalysisResult & Sc
   return data
 }
 
+
+
+export type Reputation = {
+  provider: string
+  status: 'match' | 'no_match' | 'not_requested' | 'not_configured' | 'unavailable' | 'rate_limited' | 'skipped'
+  checked_at: string | null
+  detail: string
+  threat_types: string[]
+}
+
+export type UrlExtras = { host: string | null; reputation: Reputation | null }

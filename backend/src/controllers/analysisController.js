@@ -68,7 +68,7 @@ async function createUrlAnalysis(req, res) {
   if (url.length > 2048) {
     return res.status(400).json({ error: 'Link is too long (maximum 2048 characters).' });
   }
-  return run(req, res, 'url', () => analyzeUrl(url));
+  return run(req, res, 'url', () => analyzeUrl(url, req.body.check_reputation === true));
 }
 
 async function createJobAnalysis(req, res) {
@@ -136,3 +136,4 @@ async function createScreenshotAnalysis(req, res) {
 }
 
 module.exports.createScreenshotAnalysis = createScreenshotAnalysis;
+

@@ -12,3 +12,6 @@ shapely
 pyyaml
 six
 tqdm
+
+httpx
+python-dotenv

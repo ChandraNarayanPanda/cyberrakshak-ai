@@ -1,17 +1,21 @@
 ﻿import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { analyzeText, analyzeUrl, type AnalysisResult } from '../services/api'
+import { Link, useSearchParams } from 'react-router-dom'
+import { analyzeText, analyzeUrl, type AnalysisResult, type UrlExtras } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 
 type Mode = 'text' | 'url'
 
 export default function Analyze() {
-  const [mode, setMode] = useState<Mode>('text')
+  const [params] = useSearchParams()
+  const prefill = params.get('link') ?? ''
+
+  const [mode, setMode] = useState<Mode>(prefill ? 'url' : 'text')
   const [text, setText] = useState('')
-  const [link, setLink] = useState('')
+  const [link, setLink] = useState(prefill.slice(0, 2048))
+  const [checkRep, setCheckRep] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<AnalysisResult | null>(null)
+  const [result, setResult] = useState<(AnalysisResult & Partial<UrlExtras>) | null>(null)
 
   function switchMode(next: Mode) {
     setMode(next)
@@ -25,7 +29,7 @@ export default function Analyze() {
     setError(null)
     setResult(null)
     try {
-      setResult(mode === 'text' ? await analyzeText(text) : await analyzeUrl(link))
+      setResult(mode === 'text' ? await analyzeText(text) : await analyzeUrl(link, checkRep))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
@@ -84,8 +88,18 @@ export default function Analyze() {
               className="mt-2 w-full rounded-md border border-slate-700 bg-navy-950 p-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
             />
             <p className="mt-2 text-xs text-slate-500">
-              We never open the link. We only inspect the text of the address.
+              We never open the link. By default we only inspect the text of the address, on our own server.
             </p>
+
+            <div className="mt-4 flex gap-3 rounded-lg border border-white/10 bg-navy-950/60 p-3">
+              <input id="rep" type="checkbox" checked={checkRep} onChange={(e) => setCheckRep(e.target.checked)} className="mt-1 h-4 w-4 accent-cyan-400" />
+              <label htmlFor="rep" className="text-sm text-slate-200">
+                Also check this link with <strong>Google Safe Browsing</strong> (optional)
+                <span className="mt-1 block text-xs text-slate-500">
+                  If you tick this, the link address is sent to Google. Nothing else is sent. Google's lists are not perfect: they can miss unsafe sites and can list safe ones by mistake. Used for non-commercial purposes under Google's terms.
+                </span>
+              </label>
+            </div>
           </>
         )}
         <button
@@ -107,6 +121,3 @@ export default function Analyze() {
     </section>
   )
 }
-
-
-

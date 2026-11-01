@@ -5,6 +5,7 @@ import LoginPrompt from '../components/LoginPrompt'
 import { getSummary, type Summary } from '../services/api'
 
 const RISK_ROWS = [
+  { key: 'flagged_unsafe', label: 'Flagged by Google (when checked)', bar: 'bg-red-700' },
   { key: 'high_concern', label: 'High concern', bar: 'bg-red-500' },
   { key: 'caution', label: 'Caution', bar: 'bg-amber-500' },
   { key: 'no_significant_indicators', label: 'No significant indicators', bar: 'bg-cyan-500' },
@@ -12,6 +13,7 @@ const RISK_ROWS = [
 ] as const
 
 const BADGE = {
+  flagged_unsafe: 'border-red-600 bg-red-600/15 text-red-200',
   high_concern: 'border-red-500 bg-red-500/10 text-red-300',
   caution: 'border-amber-500 bg-amber-500/10 text-amber-300',
   no_significant_indicators: 'border-cyan-500 bg-cyan-500/10 text-cyan-300',
@@ -192,5 +194,6 @@ export default function Dashboard() {
     </section>
   )
 }
+
 
 

@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them)\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Link checks against threat databases\n• Community scam reports",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them) and can optionally check Google Safe Browsing\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Community scam reports",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -144,7 +144,7 @@ const INTENTS: Intent[] = [
     patterns: [/(check|analy[sz]e|scan|test|verify).*(link|url|website|site|domain)|linkshield|is (this|the|that) (link|url|site|website)|suspicious link/],
     reply: {
       text:
-        "To check a link with **LinkShield**:\n\n1. Open **Analyze** and click the **Link (LinkShield)** tab.\n2. Paste the full address, for example https://example.com/page.\n3. Click **Analyze**.\n\nIt looks for lookalike brand names, shortened links, raw IP addresses, tricks with the @ sign, odd endings and suspicious words.\n\n**Good to know:** we never open the link, and we don't check it against threat databases yet. A padlock or https does **not** mean a site is safe.",
+        "To check a link with **LinkShield**:\n\n1. Open **Analyze** and click the **Link (LinkShield)** tab.\n2. Paste the full address, for example https://example.com/page.\n3. Click **Analyze**.\n\nIt looks for lookalike brand names, shortened links, raw IP addresses, tricks with the @ sign, odd endings and suspicious words.\n\n**Good to know:** we never open the link, and by default we don't check threat databases. If you tick the option, the link address is sent to **Google Safe Browsing** for a reputation check. A padlock or https does **not** mean a site is safe.",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['What do the results mean?', 'Scam safety tips', 'How accurate is it?'],
     },
@@ -155,7 +155,7 @@ const INTENTS: Intent[] = [
     patterns: [/high concern|caution|label|what do (the )?results? mean|result.*mean|mean(ing)? of|no significant|unable to determine|understand (the )?(result|report)|risk (level|score)|colou?r/],
     reply: {
       text:
-        "The result card shows one of four labels:\n• 🔴 **High concern**: several significant warning signs. Don't act on it before verifying.\n• 🟠 **Caution**: some suspicious signs that need checking.\n• 🔵 **No significant indicators found**: our checks found nothing big. This does **not** mean it's safe.\n• ⚪ **Unable to determine**: not enough text, or a check wasn't possible.\n\nWe show evidence instead of a percentage, because a made-up score could mislead you.",
+        "The result card shows one of five labels:\n• ⛔ **Flagged by Google Safe Browsing**: you ticked the optional reputation check on a link, and Google possibly lists it as unsafe. Google's lists are not perfect.\n• 🔴 **High concern**: several significant warning signs. Don't act on it before verifying.\n• 🟠 **Caution**: some suspicious signs that need checking.\n• 🔵 **No significant indicators found**: our checks found nothing big. This does **not** mean it's safe.\n• ⚪ **Unable to determine**: not enough text, or a check wasn't possible.\n\nWe show evidence instead of a percentage, because a made-up score could mislead you.",
       chips: ['How accurate is it?', 'How do I check a message?'],
     },
   },
@@ -175,7 +175,7 @@ const INTENTS: Intent[] = [
     patterns: [/privacy|private|stor(e|ed|age)|saved?\b|my data|delete|safe to paste|secure|encrypt|retention|30 days|who can see|share my/],
     reply: {
       text:
-        "Here is how your data is handled:\n• What you paste is **not stored**. Only a short **result summary** is saved (label, categories, warning titles, short evidence with numbers hidden).\n• Summaries **auto-delete after 30 days**.\n• Logged in: only you can see and delete them. As a guest, results aren't linked to anyone.\n• We **never open** your links.\n• Passwords are **hashed**, not stored as plain text.\n• Data lives in a cloud database (MongoDB Atlas).\n• This chat runs in your browser and sends nothing.\n\nStill, please don't type passwords, OTPs or card numbers anywhere, including here.",
+        "Here is how your data is handled:\n• What you paste is **not stored**. Only a short **result summary** is saved (label, categories, warning titles, short evidence with numbers hidden).\n• Summaries **auto-delete after 30 days**.\n• Logged in: only you can see and delete them. As a guest, results aren't linked to anyone.\n• We **never open** your links. (If you tick the optional Google Safe Browsing check, that link address is sent to Google.)\n• Passwords are **hashed**, not stored as plain text.\n• Data lives in a cloud database (MongoDB Atlas).\n• This chat runs in your browser and sends nothing.\n\nStill, please don't type passwords, OTPs or card numbers anywhere, including here.",
       chips: ['How do I sign up?', 'How accurate is it?'],
     },
   },
@@ -207,7 +207,7 @@ const INTENTS: Intent[] = [
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• Email verification and password reset\n• Checks against threat databases such as Google Safe Browsing\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• Email verification and password reset\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -350,6 +350,7 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
 
 
 

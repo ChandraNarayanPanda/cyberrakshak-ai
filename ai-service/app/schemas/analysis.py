@@ -3,6 +3,7 @@
 from pydantic import BaseModel, Field
 
 RiskLabel = Literal[
+    "flagged_unsafe",
     "high_concern",
     "caution",
     "no_significant_indicators",
@@ -137,3 +138,20 @@ class ScreenshotAnalysisResponse(BaseModel):
     engine_version: str
     ml_model: str
     analyzed_at: str
+
+
+
+class Reputation(BaseModel):
+    provider: str
+    status: Literal["match", "no_match", "not_requested", "not_configured", "unavailable", "rate_limited", "skipped"]
+    checked_at: str | None = None
+    detail: str
+    threat_types: list[str] = Field(default_factory=list)
+
+
+class UrlCheckRequest(UrlAnalysisRequest):
+    check_reputation: bool = False
+
+
+class UrlAnalysisResponseV2(UrlAnalysisResponse):
+    reputation: Reputation | None = None

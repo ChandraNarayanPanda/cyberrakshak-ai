@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { deleteReport, getMyReports, type ReportSummary } from '../services/api'
 
 const LABELS = {
+  flagged_unsafe: { text: 'Flagged by Google (when checked)', style: 'border-red-600 bg-red-600/15 text-red-200' },
   high_concern: { text: 'High concern', style: 'border-red-500 bg-red-500/10 text-red-300' },
   caution: { text: 'Caution', style: 'border-amber-500 bg-amber-500/10 text-amber-300' },
   no_significant_indicators: { text: 'No significant indicators', style: 'border-cyan-500 bg-cyan-500/10 text-cyan-300' },
@@ -91,6 +92,7 @@ export default function MyReports() {
     </section>
   )
 }
+
 
 
 

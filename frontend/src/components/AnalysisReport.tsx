@@ -1,6 +1,7 @@
-﻿import type { AnalysisResult, JobExtras } from '../services/api'
+﻿import type { AnalysisResult, JobExtras, Reputation, UrlExtras } from '../services/api'
 
 const LABELS = {
+  flagged_unsafe: { text: 'Flagged by Google Safe Browsing', style: 'border-red-600 bg-red-600/15 text-red-200' },
   high_concern: { text: 'High concern', style: 'border-red-500 bg-red-500/10 text-red-300' },
   caution: { text: 'Caution', style: 'border-amber-500 bg-amber-500/10 text-amber-300' },
   no_significant_indicators: { text: 'No significant indicators found', style: 'border-cyan-500 bg-cyan-500/10 text-cyan-300' },
@@ -19,7 +20,53 @@ const CHECK_STYLE = {
   not_checked: { icon: '○', text: 'Not checked', style: 'text-slate-400' },
 } as const
 
-export default function AnalysisReport({ result }: { result: AnalysisResult & Partial<JobExtras> }) {
+const LEARN_MORE: Record<string, { label: string; href: string }> = {
+  SOCIAL_ENGINEERING: { label: 'About phishing and deceptive sites', href: 'https://developers.google.com/search/docs/monitor-debug/security/social-engineering' },
+  MALWARE: { label: 'About malware', href: 'https://developers.google.com/search/docs/monitor-debug/security/malware' },
+  UNWANTED_SOFTWARE: { label: 'Unwanted software policy', href: 'https://www.google.com/about/company/unwanted-software-policy.html' },
+}
+
+const REPUTATION_STATUS: Record<Reputation['status'], string> = {
+  match: 'Listed',
+  no_match: 'Not listed',
+  not_requested: 'Not requested',
+  not_configured: 'Not checked',
+  unavailable: 'Not checked',
+  rate_limited: 'Not checked',
+  skipped: 'Not checked',
+}
+
+function ReputationPanel({ rep }: { rep: Reputation }) {
+  const when = rep.checked_at ? new Date(rep.checked_at).toLocaleString() : null
+  return (
+    <div>
+      <h3 className="text-lg font-semibold">Reputation check</h3>
+      <div className="mt-2 rounded-lg border border-white/10 bg-navy-900/60 p-3 text-sm">
+        <p className="font-medium">
+          {rep.provider} <span className={`ml-1 text-xs ${rep.status === 'match' ? 'text-red-300' : 'text-slate-400'}`}>· {REPUTATION_STATUS[rep.status]}</span>
+        </p>
+        <p className="mt-1 text-slate-400">{rep.detail}</p>
+        {when && <p className="mt-1 text-xs text-slate-500">Checked: {when}. Reputation can change quickly, so check again later if it matters.</p>}
+        {rep.status === 'match' && (
+          <div className="mt-3 space-y-1 text-xs text-slate-400">
+            <p>
+              Advisory provided by Google.{' '}
+              <a className="text-cyan-glow underline" href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noreferrer">Safe Browsing Advisory</a>
+            </p>
+            {rep.threat_types.filter((t) => LEARN_MORE[t]).map((t) => (
+              <p key={t}><a className="text-cyan-glow underline" href={LEARN_MORE[t].href} target="_blank" rel="noreferrer">{LEARN_MORE[t].label}</a></p>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-xs text-slate-500">
+          Google's protection is not perfect: some unsafe sites are not listed, and some safe sites may be listed by mistake.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export default function AnalysisReport({ result }: { result: AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> }) {
   const label = LABELS[result.risk_label]
 
   return (
@@ -37,6 +84,8 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
           <p className="mt-3 text-xs">Possible categories: {result.categories.join(', ').replaceAll('_', ' ')}</p>
         )}
       </div>
+
+      {result.reputation && result.reputation.status !== 'not_requested' && <ReputationPanel rep={result.reputation} />}
 
       {result.claims && result.claims.length > 0 && (
         <div>

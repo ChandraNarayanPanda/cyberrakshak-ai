@@ -22,7 +22,7 @@ async function post(path, body) {
 }
 
 const analyzeText = (text) => post('/api/v1/analyze/text', { text });
-const analyzeUrl = (url) => post('/api/v1/analyze/url', { url });
+const analyzeUrl = (url, checkReputation = false) => post('/api/v1/analyze/url', { url, check_reputation: checkReputation });
 const analyzeJob = (payload) => post('/api/v1/analyze/job-offer', payload);
 
 async function analyzeQr(buffer, mimeType, contextReceive) {
@@ -49,4 +49,5 @@ async function analyzeScreenshot(buffer, mimeType) {
 }
 
 module.exports = { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
+
 
