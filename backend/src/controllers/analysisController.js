@@ -1,5 +1,6 @@
 ﻿const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
+const Feedback = require('../models/Feedback');
 const { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot } = require('../services/aiClient');
 
 const UNAVAILABLE =
@@ -117,6 +118,7 @@ async function deleteMine(req, res) {
   if (!removed) {
     return res.status(404).json({ error: 'Report not found.' });
   }
+  await Feedback.deleteOne({ analysisId: id });
   return res.json({ ok: true });
 }
 
@@ -136,4 +138,5 @@ async function createScreenshotAnalysis(req, res) {
 }
 
 module.exports.createScreenshotAnalysis = createScreenshotAnalysis;
+
 

@@ -1,5 +1,6 @@
 ﻿const bcrypt = require('bcryptjs');
 const Analysis = require('../models/Analysis');
+const Feedback = require('../models/Feedback');
 const User = require('../models/User');
 const { clearAuthCookie } = require('../middleware/auth');
 
@@ -92,6 +93,7 @@ async function updatePreferences(req, res) {
 
 async function exportData(req, res) {
   const reports = await Analysis.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
+  const feedback = await Feedback.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
   res.json({
     exportedAt: new Date().toISOString(),
     account: {
@@ -100,6 +102,7 @@ async function exportData(req, res) {
       createdAt: req.user.createdAt,
       preferences: prefsOf(req.user),
     },
+    feedback: feedback.map((f) => ({ id: f._id, analysisId: f.analysisId, rating: f.rating, note: f.note, createdAt: f.createdAt })),
     reports: reports.map((a) => ({
       id: a._id,
       inputType: a.inputType,
@@ -115,6 +118,7 @@ async function exportData(req, res) {
 
 async function deleteAllReports(req, res) {
   const result = await Analysis.deleteMany({ userId: req.user._id });
+  await Feedback.deleteMany({ userId: req.user._id });
   res.json({ ok: true, deleted: result.deletedCount });
 }
 
@@ -128,9 +132,11 @@ async function deleteAccount(req, res) {
     return res.status(401).json({ error: 'Incorrect password.' });
   }
   await Analysis.deleteMany({ userId: req.user._id });
+  await Feedback.deleteMany({ userId: req.user._id });
   await User.deleteOne({ _id: req.user._id });
   clearAuthCookie(res);
   res.json({ ok: true });
 }
 
 module.exports = { summary, getPreferences, updatePreferences, exportData, deleteAllReports, deleteAccount };
+

@@ -25,6 +25,7 @@ export type Finding = {
 }
 
 export type AnalysisResult = {
+  analysis_type?: string
   id: string | null
   saved: boolean
   risk_label: 'flagged_unsafe' | 'high_concern' | 'caution' | 'no_significant_indicators' | 'unable_to_determine'
@@ -206,3 +207,9 @@ export type Reputation = {
 }
 
 export type UrlExtras = { host: string | null; reputation: Reputation | null }
+
+
+export type FeedbackRating = 'helpful' | 'too_cautious' | 'missed_something' | 'unclear'
+
+export const sendFeedback = (id: string, rating: FeedbackRating, note: string) =>
+  call<{ ok: boolean }>(`/api/analyses/${id}/feedback`, { method: 'POST', body: JSON.stringify({ rating, note }) })

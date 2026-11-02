@@ -1,4 +1,5 @@
 ﻿import type { AnalysisResult, JobExtras, Reputation, UrlExtras } from '../services/api'
+import ReportActions from './ReportActions'
 
 const LABELS = {
   flagged_unsafe: { text: 'Flagged by Google Safe Browsing', style: 'border-red-600 bg-red-600/15 text-red-200' },
@@ -182,6 +183,8 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
         </ul>
       </div>
 
+      <ReportActions result={result} />
+
       <div className="rounded-lg border border-slate-700 p-4 text-xs text-slate-400">
         <p><strong>Limitations:</strong> {result.limitations}</p>
         <p className="mt-2">
@@ -194,3 +197,4 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
     </div>
   )
 }
+

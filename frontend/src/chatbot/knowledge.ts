@@ -312,6 +312,16 @@ const INTENTS: Intent[] = [
       links: [{ label: 'Open the guides', to: '/awareness' }, { label: 'Take the quiz', to: '/awareness/quiz' }],
       chips: ['Scam safety tips', 'I think I was scammed'],
     },
+  },  {
+    id: 'report_actions',
+    priority: 23,
+    patterns: [/(download|save|export|print).{0,20}(report|result|pdf)|pdf (report|copy)|feedback|(result|report|answer) (was|is) (wrong|incorrect)|false alarm|report a mistake/],
+    reply: {
+      text:
+        "At the bottom of every result you will find two boxes:\n\n**Download this report**\n1. Click **Download PDF**. It is made in your browser, and nothing is uploaded.\n2. Details you typed in, text read from an image and QR contents are **left out** unless you tick the box.\n3. Do it right after the check, because saved reports keep only a short summary.\n\n**Was this result useful?**\n1. Choose *Helpful*, *Too cautious*, *It missed something* or *Hard to understand*.\n2. Add an optional note (no passwords, OTPs or phone numbers).\n3. Click **Send feedback**. It is linked only to that result and kept for 180 days.\n\nFeedback needs the result to be saved, so it won't work if you turned saving off.",
+      links: [{ label: 'Open Analyze', to: '/analyze' }, { label: 'Privacy Center', to: '/privacy-center' }],
+      chips: ['Is my data private?', 'How accurate is it?'],
+    },
   },]
 
 export const PASTE_REPLY: BotReply = {
@@ -350,6 +360,7 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
 
 
 

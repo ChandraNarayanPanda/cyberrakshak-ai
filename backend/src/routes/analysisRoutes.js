@@ -31,7 +31,20 @@ const heavyLimiter = rateLimit({
 
 router.post('/screenshot', heavyLimiter, optionalAuth, handleUpload, createScreenshotAnalysis);
 
+const { createFeedback } = require('../controllers/feedbackController');
+
+const feedbackLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a minute and try again.' },
+});
+
+router.post('/:id/feedback', feedbackLimiter, optionalAuth, createFeedback);
+
 module.exports = router;
+
 
 
 
