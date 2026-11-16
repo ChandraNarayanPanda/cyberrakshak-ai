@@ -40,9 +40,11 @@ export default function Login() {
         <button type="submit" disabled={loading} className="w-full rounded-md bg-electric py-2.5 font-medium hover:bg-blue-500 disabled:opacity-50">
           {loading ? 'Logging in…' : 'Log in'}
         </button>
+        <p className="text-center text-sm"><Link to="/forgot-password" className="text-cyan-glow underline">Forgot password?</Link></p>
         <p className="text-center text-sm text-slate-400">New here? <Link to="/register" className="text-cyan-glow underline">Create an account</Link></p>
       </form>
     </section>
   )
 }
+
 

@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+﻿import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { getMe, loginUser, logoutUser, registerUser, type User } from '../services/api'
 
 type AuthState = {
@@ -7,6 +7,7 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>
   register: (displayName: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  refresh: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -22,6 +23,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [])
 
+  const refresh = useCallback(async () => {
+    try {
+      setUser((await getMe()).user)
+    } catch {
+      /* keep what we have */
+    }
+  }, [])
+
   const value: AuthState = {
     user,
     loading,
@@ -31,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logoutUser()
       setUser(null)
     },
+    refresh,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

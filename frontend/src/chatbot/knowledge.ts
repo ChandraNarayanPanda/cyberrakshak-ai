@@ -111,7 +111,7 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them) and can optionally check Google Safe Browsing\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Community scam reports",
+        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them) and can optionally check Google Safe Browsing\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Community Watch: report and look up suspicious links, numbers, UPI IDs and emails\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Community scam reports",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['Quick tour', 'What is coming soon?'],
     },
@@ -185,7 +185,7 @@ const INTENTS: Intent[] = [
     patterns: [/account|sign ?up|register|log ?in|login|log ?out|logout|my reports|history|profile|forgot password|reset password/],
     reply: {
       text:
-        "An account is optional. It lets you keep a private history.\n\n1. Click **Sign up** in the top bar.\n2. Enter your name, email and a password of at least 8 characters.\n3. Analyze something while logged in.\n4. Open **My Reports** to see it. Use **Delete** to remove any report.\n5. Click **Log out** when you're done.\n\n**Not built yet:** email verification and password reset, so please remember your password.",
+        "An account is optional. It lets you keep a private history.\n\n1. Click **Sign up** in the top bar.\n2. Enter your name, email and a password of at least 8 characters.\n3. Analyze something while logged in.\n4. Open **My Reports** to see it. Use **Delete** to remove any report.\n5. Click **Log out** when you're done.\n\n**Security:** we email you a link to verify your address. **Forgot password?** on the log-in page sends a reset link. The **Security** page (in the menu under your name) lets you change your password or sign out on all devices.",
       links: [{ label: 'Sign up', to: '/register' }, { label: 'Log in', to: '/login' }, { label: 'My Reports', to: '/my-reports' }],
       chips: ['Is my data private?'],
     },
@@ -207,7 +207,7 @@ const INTENTS: Intent[] = [
     patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• Email verification and password reset\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Planned, but **not available yet** 🚧:\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -322,6 +322,16 @@ const INTENTS: Intent[] = [
       links: [{ label: 'Open Analyze', to: '/analyze' }, { label: 'Privacy Center', to: '/privacy-center' }],
       chips: ['Is my data private?', 'How accurate is it?'],
     },
+  },  {
+    id: 'community',
+    priority: 24,
+    patterns: [/community|moderat|report (a |this )?(suspicious )?(link|number|phone|upi|email|website)|look ?up (a |this )?(number|link|upi|phone)|reported by (others|users)/],
+    reply: {
+      text:
+        "**Community Watch** is live. Open **Community** in the top bar.\n\n**To report** (you need to be logged in):\n1. Click **Report something**.\n2. Choose the kind of scam, then link, phone number, UPI ID or email.\n3. Add a short note, tick the consent box and send.\n\n**To look something up:** type it in the lookup box. You will see whether moderators approved reports about it.\n\n**How it stays fair:** moderators review every report first. Only website addresses are listed, written like example[.]com. Phone numbers, UPI IDs and emails are never shown. A report is **not proof**, and you can ask for a correction or removal.\n\nIf you lost money, call **1930** first.",
+      links: [{ label: 'Open Community', to: '/community' }, { label: 'Report something', to: '/community/report' }, { label: 'Emergency page', to: '/emergency' }],
+      chips: ['Is my data private?', 'I think I was scammed'],
+    },
   },]
 
 export const PASTE_REPLY: BotReply = {
@@ -360,6 +370,8 @@ export function getReply(input: string): BotReply {
   }
   return best ? best.reply : FALLBACK
 }
+
+
 
 
 

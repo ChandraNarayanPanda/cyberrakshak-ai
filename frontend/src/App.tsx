@@ -12,6 +12,13 @@ import ScreenshotChecker from './pages/ScreenshotChecker'
 import Awareness from './pages/Awareness'
 import GuidePage from './pages/GuidePage'
 import Quiz from './pages/Quiz'
+import Community from './pages/Community'
+import CommunityReport from './pages/CommunityReport'
+import Admin from './pages/Admin'
+import VerifyEmail from './pages/VerifyEmail'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import Security from './pages/Security'
 import Dashboard from './pages/Dashboard'
 import PrivacyCenter from './pages/PrivacyCenter'
 import NotFound from './pages/NotFound'
@@ -32,6 +39,13 @@ export default function App() {
         <Route path="/awareness" element={<Awareness />} />
         <Route path="/awareness/quiz" element={<Quiz />} />
         <Route path="/awareness/:slug" element={<GuidePage />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/community/report" element={<CommunityReport />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/security" element={<Security />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/privacy-center" element={<PrivacyCenter />} />
         <Route path="*" element={<NotFound />} />
@@ -39,6 +53,8 @@ export default function App() {
     </Routes>
   )
 }
+
+
 
 
 

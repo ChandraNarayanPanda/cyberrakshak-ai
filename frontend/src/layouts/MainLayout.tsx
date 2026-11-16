@@ -1,7 +1,8 @@
-﻿import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import ChatBot from '../components/ChatBot'
+import VerifyBanner from '../components/VerifyBanner'
 import { useAuth } from '../context/AuthContext'
 
 const TOOLS = [
@@ -19,35 +20,59 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 const mobileLink = ({ isActive }: { isActive: boolean }) =>
   `block rounded-md px-3 py-2.5 text-sm ${isActive ? 'bg-electric/20 text-cyan-glow' : 'text-slate-200 hover:bg-white/5'}`
 
+const menuItem = ({ isActive }: { isActive: boolean }) =>
+  `block rounded-lg px-3 py-2 text-sm ${isActive ? 'bg-electric/20' : 'hover:bg-white/5'}`
+
+function Dropdown({ id, label, active, children, alignRight = false }: { id: string; label: ReactNode; active: boolean; children: (close: () => void) => ReactNode; alignRight?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [open])
+
+  return (
+    <div className="relative" ref={ref} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className={`rounded-md px-2.5 py-2 text-sm transition-colors ${active ? 'bg-electric/20 text-cyan-glow' : 'text-slate-300 hover:text-white'}`}
+      >
+        {label} <span aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <ul id={id} className={`absolute top-full z-50 mt-2 w-72 rounded-xl border border-white/15 bg-navy-900/95 p-2 shadow-2xl backdrop-blur ${alignRight ? 'right-0' : 'left-0'}`}>
+          {children(() => setOpen(false))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function MainLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [toolsOpen, setToolsOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const toolsRef = useRef<HTMLDivElement>(null)
 
-  const closeAll = () => {
-    setToolsOpen(false)
-    setMenuOpen(false)
-  }
-
-  useEffect(() => {
-    if (!toolsOpen) return
-    function onDown(e: MouseEvent) {
-      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) setToolsOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [toolsOpen])
+  const closeMenu = () => setMenuOpen(false)
 
   async function handleLogout() {
-    closeAll()
+    closeMenu()
     await logout()
     navigate('/')
   }
 
+  const isAdmin = !!user && user.role === 'admin'
   const toolsActive = TOOLS.some((t) => pathname.startsWith(t.to))
+  const accountActive = ['/dashboard', '/my-reports', '/privacy-center', '/security', '/admin'].some((p) => pathname.startsWith(p))
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -56,50 +81,48 @@ export default function MainLayout() {
       </a>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/80 backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 p-4" aria-label="Main">
-          <Link to="/" onClick={closeAll} className="flex items-center gap-2 text-lg font-bold">
+          <Link to="/" onClick={closeMenu} className="flex items-center gap-2 text-lg font-bold">
             <Logo />
             <span>Cyber<span className="text-gradient">Rakshak</span> AI</span>
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             <NavLink to="/" className={linkClass} end>Home</NavLink>
 
-            <div className="relative" ref={toolsRef} onKeyDown={(e) => e.key === 'Escape' && setToolsOpen(false)}>
-              <button
-                type="button"
-                aria-expanded={toolsOpen}
-                aria-controls="tools-menu"
-                onClick={() => setToolsOpen((o) => !o)}
-                className={`rounded-md px-2.5 py-2 text-sm transition-colors ${toolsActive ? 'bg-electric/20 text-cyan-glow' : 'text-slate-300 hover:text-white'}`}
-              >
-                Tools <span aria-hidden="true">▾</span>
-              </button>
-              {toolsOpen && (
-                <ul id="tools-menu" className="absolute left-0 top-full z-50 mt-2 w-72 rounded-xl border border-white/15 bg-navy-900/95 p-2 shadow-2xl backdrop-blur">
-                  {TOOLS.map((t) => (
-                    <li key={t.to}>
-                      <NavLink to={t.to} onClick={closeAll} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-electric/20' : 'hover:bg-white/5'}`}>
-                        <span className="block text-sm font-medium">{t.label}</span>
-                        <span className="block text-xs text-slate-400">{t.hint}</span>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <Dropdown id="tools-menu" label="Tools" active={toolsActive}>
+              {(close) =>
+                TOOLS.map((t) => (
+                  <li key={t.to}>
+                    <NavLink to={t.to} onClick={close} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-electric/20' : 'hover:bg-white/5'}`}>
+                      <span className="block text-sm font-medium">{t.label}</span>
+                      <span className="block text-xs text-slate-400">{t.hint}</span>
+                    </NavLink>
+                  </li>
+                ))
+              }
+            </Dropdown>
 
             <NavLink to="/awareness" className={linkClass}>Learn</NavLink>
+            <NavLink to="/community" className={linkClass}>Community</NavLink>
             <NavLink to="/emergency" className={linkClass}>Emergency</NavLink>
 
             {user ? (
-              <>
-                <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
-                <NavLink to="/my-reports" className={linkClass}>My Reports</NavLink>
-                <span className="hidden max-w-[12rem] truncate px-2 text-sm text-slate-400 2xl:inline" title={user.displayName}>Hi, {user.displayName}</span>
-                <button type="button" onClick={handleLogout} className="rounded-md border border-white/20 px-3 py-1.5 text-sm hover:border-cyan-glow hover:text-cyan-glow">
-                  Log out
-                </button>
-              </>
+              <Dropdown id="account-menu" label={<span className="inline-block max-w-[9rem] truncate align-bottom">{user.displayName}</span>} active={accountActive} alignRight>
+                {(close) => (
+                  <>
+                    <li><NavLink to="/dashboard" onClick={close} className={menuItem}>Dashboard</NavLink></li>
+                    <li><NavLink to="/my-reports" onClick={close} className={menuItem}>My Reports</NavLink></li>
+                    <li><NavLink to="/security" onClick={close} className={menuItem}>Security</NavLink></li>
+                    <li><NavLink to="/privacy-center" onClick={close} className={menuItem}>Privacy Center</NavLink></li>
+                    {isAdmin && <li><NavLink to="/admin" onClick={close} className={menuItem}>Administrator</NavLink></li>}
+                    <li>
+                      <button type="button" onClick={() => { close(); void handleLogout() }} className="mt-1 block w-full rounded-lg border-t border-white/10 px-3 py-2 text-left text-sm hover:bg-white/5">
+                        Log out
+                      </button>
+                    </li>
+                  </>
+                )}
+              </Dropdown>
             ) : (
               <>
                 <NavLink to="/login" className={linkClass}>Log in</NavLink>
@@ -110,7 +133,7 @@ export default function MainLayout() {
 
           <button
             type="button"
-            className="rounded-md border border-white/20 px-3 py-2 text-lg leading-none md:hidden"
+            className="rounded-md border border-white/20 px-3 py-2 text-lg leading-none lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -121,34 +144,38 @@ export default function MainLayout() {
         </nav>
 
         {menuOpen && (
-          <div id="mobile-menu" className="max-h-[80vh] overflow-y-auto border-t border-white/10 px-4 pb-4 pt-2 md:hidden">
-            <NavLink to="/" end onClick={closeAll} className={mobileLink}>Home</NavLink>
+          <div id="mobile-menu" className="max-h-[80vh] overflow-y-auto border-t border-white/10 px-4 pb-4 pt-2 lg:hidden">
+            <NavLink to="/" end onClick={closeMenu} className={mobileLink}>Home</NavLink>
             <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Tools</p>
             {TOOLS.map((t) => (
-              <NavLink key={t.to} to={t.to} onClick={closeAll} className={mobileLink}>{t.label}</NavLink>
+              <NavLink key={t.to} to={t.to} onClick={closeMenu} className={mobileLink}>{t.label}</NavLink>
             ))}
-            <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Help</p>
-            <NavLink to="/awareness" onClick={closeAll} className={mobileLink}>Learn</NavLink>
-            <NavLink to="/emergency" onClick={closeAll} className={mobileLink}>Emergency</NavLink>
+            <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Learn and help</p>
+            <NavLink to="/awareness" onClick={closeMenu} className={mobileLink}>Learn</NavLink>
+            <NavLink to="/community" onClick={closeMenu} className={mobileLink}>Community</NavLink>
+            <NavLink to="/emergency" onClick={closeMenu} className={mobileLink}>Emergency</NavLink>
             <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Account</p>
             {user ? (
               <>
-                <NavLink to="/dashboard" onClick={closeAll} className={mobileLink}>Dashboard</NavLink>
-                <NavLink to="/my-reports" onClick={closeAll} className={mobileLink}>My Reports</NavLink>
-                <NavLink to="/privacy-center" onClick={closeAll} className={mobileLink}>Privacy Center</NavLink>
+                <NavLink to="/dashboard" onClick={closeMenu} className={mobileLink}>Dashboard</NavLink>
+                <NavLink to="/my-reports" onClick={closeMenu} className={mobileLink}>My Reports</NavLink>
+                <NavLink to="/security" onClick={closeMenu} className={mobileLink}>Security</NavLink>
+                <NavLink to="/privacy-center" onClick={closeMenu} className={mobileLink}>Privacy Center</NavLink>
+                {isAdmin && <NavLink to="/admin" onClick={closeMenu} className={mobileLink}>Administrator</NavLink>}
                 <button type="button" onClick={handleLogout} className="mt-2 w-full rounded-md border border-white/20 px-3 py-2.5 text-left text-sm hover:border-cyan-glow">
                   Log out ({user.displayName})
                 </button>
               </>
             ) : (
               <>
-                <NavLink to="/login" onClick={closeAll} className={mobileLink}>Log in</NavLink>
-                <NavLink to="/register" onClick={closeAll} className={mobileLink}>Sign up</NavLink>
+                <NavLink to="/login" onClick={closeMenu} className={mobileLink}>Log in</NavLink>
+                <NavLink to="/register" onClick={closeMenu} className={mobileLink}>Sign up</NavLink>
               </>
             )}
           </div>
         )}
       </header>
+      <VerifyBanner />
 
       <main id="main" className="flex-1">
         <Outlet />

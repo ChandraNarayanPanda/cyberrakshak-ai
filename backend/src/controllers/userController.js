@@ -1,6 +1,7 @@
 ﻿const bcrypt = require('bcryptjs');
 const Analysis = require('../models/Analysis');
 const Feedback = require('../models/Feedback');
+const CommunityReport = require('../models/CommunityReport');
 const User = require('../models/User');
 const { clearAuthCookie } = require('../middleware/auth');
 
@@ -94,6 +95,7 @@ async function updatePreferences(req, res) {
 async function exportData(req, res) {
   const reports = await Analysis.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
   const feedback = await Feedback.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
+  const communityReports = await CommunityReport.find({ reporters: req.user._id }).sort({ createdAt: -1 }).lean();
   res.json({
     exportedAt: new Date().toISOString(),
     account: {
@@ -103,6 +105,7 @@ async function exportData(req, res) {
       preferences: prefsOf(req.user),
     },
     feedback: feedback.map((f) => ({ id: f._id, analysisId: f.analysisId, rating: f.rating, note: f.note, createdAt: f.createdAt })),
+    communityReports: communityReports.map((r) => ({ id: r._id, category: r.category, type: r.indicatorType, display: r.display, status: r.status, createdAt: r.createdAt })),
     reports: reports.map((a) => ({
       id: a._id,
       inputType: a.inputType,
@@ -133,10 +136,14 @@ async function deleteAccount(req, res) {
   }
   await Analysis.deleteMany({ userId: req.user._id });
   await Feedback.deleteMany({ userId: req.user._id });
+  await CommunityReport.updateMany({ reporters: req.user._id }, { $pull: { reporters: req.user._id } });
+  await CommunityReport.updateMany({ 'disputes.userId': req.user._id }, { $pull: { disputes: { userId: req.user._id } } });
+  await CommunityReport.updateMany({ createdBy: req.user._id }, { $set: { createdBy: null } });
   await User.deleteOne({ _id: req.user._id });
   clearAuthCookie(res);
   res.json({ ok: true });
 }
 
 module.exports = { summary, getPreferences, updatePreferences, exportData, deleteAllReports, deleteAccount };
+
 

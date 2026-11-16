@@ -90,6 +90,7 @@ export default function PrivacyCenter() {
           <li>Your name, email and a <strong>hashed</strong> password (never the password itself).</li>
           <li>For each saved check: the result label, categories, warning titles and short evidence snippets (long numbers are hidden).</li>
           <li>If you send feedback on a result: your choice and optional note (up to 500 characters). It is kept for 180 days and is deleted with your reports or account.</li>
+          <li>If you send a community report: the item you reported (phone numbers, UPI IDs and emails only as a protected code), the category and your note. Your name is never shown. If you delete your account, you are removed from your reports.</li>
           <li><strong>Not stored:</strong> the full message, offer text or link you submitted.</li>
           <li>Data is kept in a cloud database (MongoDB Atlas). Checks are analyzed by our own servers, and links are never opened. <strong>One exception, only if you tick it:</strong> the optional reputation check sends that link's address to Google Safe Browsing.</li>
         </ul>
@@ -140,5 +141,6 @@ export default function PrivacyCenter() {
     </section>
   )
 }
+
 
 

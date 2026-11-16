@@ -79,7 +79,7 @@ export async function analyzeUrl(url: string, checkReputation = false): Promise<
 }
 
 
-export type User = { id: string; displayName: string; email: string; role: string }
+export type User = { id: string; displayName: string; email: string; role: string; emailVerified?: boolean }
 
 async function call<T>(path: string, options: RequestInit = {}): Promise<T> {
   let res: Response
@@ -213,3 +213,65 @@ export type FeedbackRating = 'helpful' | 'too_cautious' | 'missed_something' | '
 
 export const sendFeedback = (id: string, rating: FeedbackRating, note: string) =>
   call<{ ok: boolean }>(`/api/analyses/${id}/feedback`, { method: 'POST', body: JSON.stringify({ rating, note }) })
+
+export type CommunityCategory = 'phishing_link' | 'fake_job' | 'impersonation' | 'scam_message' | 'scam_number' | 'payment_request'
+export type IndicatorType = 'url' | 'phone' | 'upi' | 'email'
+export type ReportStatus = 'pending' | 'approved' | 'rejected' | 'removed'
+
+export type PublicReport = { id: string; category: CommunityCategory; display: string; reportCount: number; reviewedAt: string }
+export type MyCommunityReport = { id: string; category: CommunityCategory; indicatorType: IndicatorType; display: string; status: ReportStatus; note: string; createdAt: string }
+
+export const getRecentReports = (page: number) => call<{ items: PublicReport[]; hasMore: boolean }>(`/api/community/recent?page=${page}`)
+
+export const lookupIndicator = (type: IndicatorType, value: string) =>
+  call<{ matched: boolean; reportCount: number }>('/api/community/lookup', { method: 'POST', body: JSON.stringify({ type, value }) })
+
+export type NewCommunityReport = { category: CommunityCategory; type: IndicatorType; value: string; description: string; consent: boolean }
+
+export const submitCommunityReport = (payload: NewCommunityReport) =>
+  call<{ ok: boolean; message: string }>('/api/community/reports', { method: 'POST', body: JSON.stringify(payload) })
+
+export const getMyCommunityReports = () => call<{ items: MyCommunityReport[] }>('/api/community/mine')
+
+export const disputeReport = (id: string, reason: string) =>
+  call<{ ok: boolean; message: string }>(`/api/community/reports/${id}/dispute`, { method: 'POST', body: JSON.stringify({ reason }) })
+
+export type AdminStats = {
+  users: number
+  analyses: number
+  reports: Record<string, number>
+  disputed: number
+  feedback: Record<string, number>
+  feedbackMistakes: { inputType: string; rating: string; count: number }[]
+}
+
+export type AdminItem = {
+  id: string
+  category: CommunityCategory
+  indicatorType: IndicatorType
+  display: string
+  description: string
+  reportCount: number
+  status: ReportStatus
+  createdAt: string
+  reviewedAt: string | null
+  moderationNote: string
+  disputes: { reason: string; createdAt: string }[]
+}
+
+export type AdminView = 'pending' | 'disputed' | 'reviewed'
+export type ModerationAction = 'approve' | 'reject' | 'remove' | 'dismiss_disputes'
+
+export const adminStats = () => call<AdminStats>('/api/admin/stats')
+export const adminQueue = (view: AdminView) => call<{ items: AdminItem[] }>(`/api/admin/queue?view=${view}`)
+export const adminModerate = (id: string, action: ModerationAction, note: string) =>
+  call<{ ok: boolean; status: ReportStatus }>(`/api/admin/reports/${id}/moderate`, { method: 'POST', body: JSON.stringify({ action, note }) })
+export const adminAudit = () => call<{ items: { id: string; admin: string; action: string; targetType: string; note: string; createdAt: string }[] }>('/api/admin/audit')
+
+
+export const verifyEmail = (token: string) => call<{ ok: boolean }>('/api/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) })
+export const resendVerification = () => call<{ ok: boolean; message: string }>('/api/auth/resend-verification', { method: 'POST' })
+export const forgotPassword = (email: string) => call<{ ok: boolean; message: string }>('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) })
+export const resetPassword = (token: string, password: string) => call<{ ok: boolean }>('/api/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) })
+export const changePassword = (currentPassword: string, newPassword: string) => call<{ ok: boolean }>('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) })
+export const logoutAll = () => call<{ ok: boolean }>('/api/auth/logout-all', { method: 'POST' })

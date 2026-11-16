@@ -6,6 +6,9 @@ const mongoose = require('mongoose');
 const analysisRoutes = require('./routes/analysisRoutes');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const { csrfOriginCheck } = require('./middleware/csrf');
+const communityRoutes = require('./routes/communityRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -17,6 +20,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
+app.use(csrfOriginCheck);
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -30,9 +34,13 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/analyses', analysisRoutes);
 app.use('/api/me', userRoutes);
+app.use('/api/community', communityRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
 module.exports = app;
+
+
