@@ -96,7 +96,8 @@ def sealed(monkeypatch, tmp_path):
 
 
 def everything_text(result) -> str:
-    return result.model_dump_json()
+    # Leave out the timestamp: its random digits (for example "...40.649723") could contain "49".
+    return result.model_dump_json(exclude={"analyzed_at"})
 
 
 def qr_png(text: str) -> bytes:

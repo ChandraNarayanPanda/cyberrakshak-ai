@@ -39,6 +39,7 @@ The browser never talks to the AI service or the database directly.
 - React 19 + TypeScript + Vite + Tailwind v4. Routes are in `src/App.tsx`, the layout in `src/layouts/MainLayout.tsx`.
 - `src/services/api.ts` holds every call to the backend.
 - `src/context/ServiceStatusContext.tsx` checks `/api/health` and shows a banner when checks cannot run.
+- Home hero (`src/hero/`): a Three.js scene (`shieldScene.ts`) loaded with a dynamic import after the text renders. Static SVG fallback (`ShieldFallback.tsx`) when WebGL 2 is missing; a still frame when the user prefers reduced motion; the render loop pauses when the hero is off-screen or the tab is hidden. Fonts (Inter, Orbitron) are self-hosted.
 - Runs entirely in the browser: the Rakshak chatbot (`src/chatbot/knowledge.ts`, fixed answers, not a language model), the quiz, the Emergency checklists and PDF creation (jsPDF).
 
 ### Backend (`backend/`)

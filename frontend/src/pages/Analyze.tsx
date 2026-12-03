@@ -9,7 +9,7 @@ export default function Analyze() {
   const [params] = useSearchParams()
   const prefill = params.get('link') ?? ''
 
-  const [mode, setMode] = useState<Mode>(prefill ? 'url' : 'text')
+  const [mode, setMode] = useState<Mode>(prefill || params.get('mode') === 'link' ? 'url' : 'text')
   const [text, setText] = useState('')
   const [link, setLink] = useState(prefill.slice(0, 2048))
   const [checkRep, setCheckRep] = useState(false)
@@ -89,6 +89,10 @@ export default function Analyze() {
             />
             <p className="mt-2 text-xs text-slate-500">
               We never open the link. By default we only inspect the text of the address, on our own server.
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              Checking a <strong className="text-white">phone number, UPI ID or email</strong> instead? Use the{' '}
+              <Link to="/community" className="text-cyan-glow underline">Community Watch lookup</Link> to see whether others reported it.
             </p>
 
             <div className="mt-4 flex gap-3 rounded-lg border border-white/10 bg-navy-950/60 p-3">

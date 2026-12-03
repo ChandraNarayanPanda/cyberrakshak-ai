@@ -29,6 +29,7 @@ Last updated: 2026-12-03 (after Step 27). Honest list. "Tested" means an automat
   text mostly in a non-English script now gives "Unable to determine" instead of a calm label;
   AI service validation errors no longer crash on broken Unicode or echo the input.
   Docs: README, `docs/architecture.md`, `docs/api.md`, `docs/security.md`, `docs/privacy.md`, `docs/model-evaluation.md`, `docs/deployment.md` (plan only).
+- 3D hero (Three.js, lazy-loaded): particle-assembled shield, threats with glitch/chromatic shader, ripples, green bursts, bloom, mouse tilt; SVG fallback without WebGL; still frame with reduced motion; pauses off-screen. Tested: 29 checks in headless Edge (software WebGL).
 
 ## Partial
 
@@ -41,6 +42,8 @@ Last updated: 2026-12-03 (after Step 27). Honest list. "Tested" means an automat
 - Not tested in a browser: the error-boundary crash screen, and the "analysis service down but backend up" banner (backend side is unit-tested). Not tested with a real screen reader.
 - Deleting an account now also deletes its email-link tokens. NOT TESTED (needs a database).
 - No Open Graph image yet.
+- Hero shows the name **CyberRakshyak** and tagline "Your Shield Against Spam & Fraud" (owner's choice). The rest of the site still says **CyberRakshak AI**. Rename everywhere only if the owner asks.
+- 3D hero bundle: about 600 KB uncompressed / 151 KB gzipped (three.js's renderer alone is about 600 KB uncompressed). Loaded only after the page shows. Not tested on a real phone GPU.
 - `pip-audit` is not installed, so Python packages are not audited yet.
 - Python `requirements.txt` is not pinned to exact versions (planned in Step 28).
 

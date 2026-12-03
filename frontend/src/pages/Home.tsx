@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import BackendStatus from '../components/BackendStatus'
+import HeroShield from '../hero/HeroShield'
 import ExampleAnalysis from '../components/ExampleAnalysis'
 import Faq from '../components/Faq'
 
@@ -51,43 +51,7 @@ function JobVideo() {
 export default function Home() {
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="cyber-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-electric/20 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-20 text-center">
-          <p className="inline-block rounded-full border border-cyan-glow/30 bg-cyan-glow/10 px-3 py-1 text-xs tracking-wide text-cyan-glow">
-            Evidence-based scam checks · Built for India's Gen Z
-          </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">
-            Think before you click.<br />
-            <span className="text-gradient">Your guardian in the digital world.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300">
-            Check suspicious messages and links, and see the evidence behind every warning instead of a mystery score.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/analyze" className="rounded-lg bg-electric px-6 py-3 font-semibold shadow-lg shadow-electric/30 transition hover:bg-blue-500">
-              Analyze Suspicious Content
-            </Link>
-            <Link to="/emergency" className="rounded-lg border border-white/20 px-6 py-3 transition hover:border-cyan-glow hover:text-cyan-glow">
-              I think I was scammed
-            </Link>
-          </div>
-          <div className="mt-6"><BackendStatus /></div>
-
-          <div className="glow-card mx-auto mt-12 overflow-hidden rounded-2xl border border-white/10">
-            <img
-              src="/images/hero.webp"
-              width={1920}
-              height={982}
-              alt="A young person checks a message on their phone while a glowing digital shield protects them from red warning alerts"
-              className="h-auto w-full"
-              fetchPriority="high"
-            />
-          </div>
-        </div>
-      </section>
+      <HeroShield />
 
       {/* FEATURES */}
       <section className="mx-auto max-w-6xl px-6 py-16" aria-labelledby="features">
