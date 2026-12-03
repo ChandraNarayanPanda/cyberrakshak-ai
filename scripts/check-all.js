@@ -73,6 +73,25 @@ function aiTests(python) {
   return { status: r.code === 0 ? 'PASS' : 'FAIL', detail: r.code === 0 ? summary : `${summary}\n${lastLines(r.out, 30)}`, seconds: r.seconds };
 }
 
+function untrustedInputTests(python) {
+  if (!python) return { status: 'SKIP', detail: 'Python not found.' };
+  const r = run(python, ['-m', 'pytest', '-q', '-p', 'no:warnings', '-p', 'no:cacheprovider', 'tests/test_untrusted_input.py'], AI);
+  const summary = (r.out.match(/\d+ passed[^\n]*|\d+ failed[^\n]*/) || ['no summary found'])[0].trim();
+  return {
+    status: r.code === 0 ? 'PASS' : 'FAIL',
+    detail: r.code === 0 ? `${summary} (injection, no network, no execution, huge/odd input)` : `${summary}\n${lastLines(r.out, 30)}`,
+    seconds: r.seconds,
+  };
+}
+
+function evaluationSuite(python) {
+  if (!python) return { status: 'SKIP', detail: 'Python not found.' };
+  const r = run(python, ['-m', 'evaluation.run', '--check'], AI);
+  const line = (r.out.match(/any warning:[^\n]*/) || [''])[0].trim();
+  if (r.code === 0) return { status: 'PASS', detail: `docs/model-evaluation.md is up to date. Synthetic data, NOT real-world accuracy. ${line}`, seconds: r.seconds };
+  return { status: 'FAIL', detail: `${lastLines(r.out, 15)}\n      Fix: cd ai-service; .venv\\Scripts\\python.exe -m evaluation.run`, seconds: r.seconds };
+}
+
 function frontendBuild() {
   const r = npm(['run', 'build'], FRONTEND);
   return { status: r.code === 0 ? 'PASS' : 'FAIL', detail: r.code === 0 ? 'TypeScript check and Vite build OK' : lastLines(r.out, 30), seconds: r.seconds };
@@ -130,6 +149,8 @@ function main() {
     ['Secret scan', secretScan],
     ['Backend tests', backendTests],
     ['AI service tests', () => aiTests(python)],
+    ['Untrusted-input tests', () => untrustedInputTests(python)],
+    ['Evaluation suite (synthetic)', () => evaluationSuite(python)],
     ['Frontend build', frontendBuild],
     ['Frontend lint', frontendLint],
     ['npm audit (backend)', () => npmAudit(BACKEND, 'backend')],

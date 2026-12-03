@@ -41,7 +41,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'Which languages work?',
-    a: 'English only for now. Hindi and Odia are planned but not tested, so messages in other languages may be missed.',
+    a: 'English only for now. If a message is mostly in Hindi, Odia or another non-English script, you will see "Unable to determine", not a calm result. Hindi written in English letters is checked with the English rules and may be missed. Hindi and Odia support is planned but not tested.',
   },
   {
     q: 'What if the site says the service is unavailable?',

@@ -1,9 +1,11 @@
-﻿import re
+import re
 from datetime import datetime, timezone
 
 from app.schemas.analysis import Check, Claim, Finding, JobAnalysisRequest, JobAnalysisResponse
 from app.services.text_analyzer import SEVERITY_ORDER, SEVERITY_WEIGHT, analyze_text
 from app.services.url_analyzer import analyze_url
+from app.services.normalize import normalize_for_rules
+from app.services.language import UNSUPPORTED_STEP, UNSUPPORTED_SUMMARY, mostly_non_latin
 
 JOB_RULESET_VERSION = "job-rules-0.1.0"
 
@@ -214,7 +216,7 @@ def _clean(value: str | None) -> str | None:
 
 
 def analyze_job(req: JobAnalysisRequest) -> JobAnalysisResponse:
-    description = " ".join(req.description.split())
+    description = normalize_for_rules(req.description)
     company = _clean(req.company_name)
     title = _clean(req.job_title)
     email = _clean(req.recruiter_email)
@@ -309,7 +311,14 @@ def analyze_job(req: JobAnalysisRequest) -> JobAnalysisResponse:
         label = "no_significant_indicators"
         summary = "The checks found no significant warning signs. This does not prove the offer is real. Company and recruiter were not verified, so use the checklist."
 
+    unsupported_language = mostly_non_latin(combined)
+    if unsupported_language and label == "no_significant_indicators":
+        label = "unable_to_determine"
+        summary = UNSUPPORTED_SUMMARY
+
     next_steps: list[str] = []
+    if unsupported_language:
+        next_steps.append(UNSUPPORTED_STEP)
     for f in findings:
         if f.advice not in next_steps:
             next_steps.append(f.advice)

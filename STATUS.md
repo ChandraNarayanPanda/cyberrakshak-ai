@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-03 (after Step 26). Honest list. "Tested" means an automated test or a manual run was done.
+Last updated: 2026-12-03 (after Step 27). Honest list. "Tested" means an automated test or a manual run was done.
 
 ## Implemented
 
@@ -20,10 +20,21 @@ Last updated: 2026-12-03 (after Step 26). Honest list. "Tested" means an automat
   toggle buttons instead of fake tabs. Mobile: smaller chat launcher, chat fits 360px screens.
   Inter font is self-hosted (Google Fonts removed, so no third-party request on page load).
   Tested: 72 checks in headless Microsoft Edge (360/768/1280px, keyboard, backend down).
+- Step 27: synthetic evaluation suite (`ai-service/evaluation/`, 94 labeled examples) writing `docs/model-evaluation.md`;
+  `check-all` fails if that file or the chatbot's quoted numbers are out of date.
+  Untrusted-input tests (`ai-service/tests/test_untrusted_input.py`, 82 tests): prompt injection in messages, job offers,
+  QR codes and screenshots; HTML/script; code and templates never executed; all network access blocked during analysis
+  (SSRF targets); largest inputs finish in under 2 seconds; odd Unicode. Backend test: the backend never fetches submitted links.
+  Fixes found by these tests: hidden-character tricks (zero-width, fullwidth) no longer hide an OTP request;
+  text mostly in a non-English script now gives "Unable to determine" instead of a calm label;
+  AI service validation errors no longer crash on broken Unicode or echo the input.
+  Docs: README, `docs/architecture.md`, `docs/api.md`, `docs/security.md`, `docs/privacy.md`, `docs/model-evaluation.md`, `docs/deployment.md` (plan only).
 
 ## Partial
 
-- Backend tests (42) cover health, headers, CSRF, error handling, the AI client, analysis validation and utilities. **Routes that need the database (register, login, community, admin) have no automated tests yet.**
+- **Rule engine quality (synthetic data, NOT real-world accuracy):** warns on 68% of scams, wrongly warns on 17% of honest messages.
+  Impersonation scams: only 25% get a warning. Honest recruiters using Gmail: 4 of 4 get "caution". Not tuned yet, on purpose.
+- Backend tests (43) cover health, headers, CSRF, error handling, the AI client, analysis validation and utilities. **Routes that need the database (register, login, community, admin) have no automated tests yet.**
 - Frontend lint does not run: `typescript-eslint` does not support TypeScript 7 yet.
 - Backend dev tool `nodemon` pulls in `minimatch` with 2 **moderate** advisories. The only fix is `npm audit fix --force` (not allowed), so it is documented here. It does not run in production.
 - Legal pages are drafts with placeholders (operator name, contact, grievance contact, hosting, email provider, database region). They need a qualified review.
@@ -41,6 +52,5 @@ Last updated: 2026-12-03 (after Step 26). Honest list. "Tested" means an automat
 
 ## Not built yet
 
-- Step 27: evaluation suite and full documentation.
-- Step 28: deployment preparation. Step 29: go live.
+- Step 28: deployment preparation (trust proxy, production env checks, vercel.json, Dockerfile, GitHub Actions, pinned requirements). Step 29: go live.
 - Machine-learning model, browser extension, audio analyzer, Hindi/Odia support.

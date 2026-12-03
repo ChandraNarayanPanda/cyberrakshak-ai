@@ -165,7 +165,7 @@ const INTENTS: Intent[] = [
     patterns: [/accura|reliab|trust (it|this|the)|guarantee|false (positive|negative)|how good|machine learning|\bml\b|\bmodel\b|ai model|miss (a )?scam|100 ?%|how does (the )?detection/],
     reply: {
       text:
-        "Honest answer: it is a **first-stage checker**. It uses a starter set of fixed rules (version rules-0.1.0) and link checks. **No machine-learning model has been trained yet**, so it can miss real scams and can flag honest messages.\n\nUse it as a second opinion, never as proof. Always verify through the official website or phone number that **you** find yourself.",
+        "Honest answer: it is a **first-stage checker**. It uses a starter set of fixed rules (version rules-0.1.0) and link checks. **No machine-learning model has been trained yet**, so it can miss real scams and can flag honest messages.\n\nOn our own **made-up** test set of English messages, it warned on about **68%** of the scams and wrongly warned on about **17%** of the honest ones. It does worst on impersonation scams (\"Hi mom, new number\", fake officials), and it warns on honest recruiters who use Gmail. These numbers are **not** real-world accuracy.\n\nUse it as a second opinion, never as proof. Always verify through the official website or phone number that **you** find yourself.",
       chips: ['What do the results mean?', 'What is coming soon?', 'Scam safety tips'],
     },
   },
@@ -250,7 +250,7 @@ const INTENTS: Intent[] = [
     id: 'language',
     priority: 12,
     patterns: [/hindi|odia|oriya|language|tamil|bengali|telugu|translate|multilingual|marathi/],
-    reply: { text: "Right now, the app and I work in **English** only. Hindi and Odia support are planned, but not tested yet, so I won't claim they work reliably. For other languages, the checker may miss scams." },
+    reply: { text: "Right now, the app and I work in **English** only. Hindi and Odia support are planned, but not tested yet, so I won't claim they work.\n\nIf a message is mostly in Hindi, Odia or another non-English script, the checker says **\"Unable to determine\"** instead of giving a calm result. Hindi written in English letters (Hinglish) is checked with the English rules and may be missed." },
   },
   {
     id: 'trouble',

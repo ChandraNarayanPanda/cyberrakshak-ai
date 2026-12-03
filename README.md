@@ -93,6 +93,40 @@ node scripts/check-secrets.js --history  # also scans old commits
 
 Backend tests only: `cd backend; npm test`. AI tests only: `cd ai-service; .\.venv\Scripts\python.exe -m pytest -q`.
 
+What `check-all` runs:
+
+| Check | What it proves |
+|---|---|
+| Secret scan | no passwords or keys in files Git would commit |
+| Backend tests | health, headers, CSRF, error handling, AI client, validation, no fetching of submitted links |
+| AI service tests | every analyzer, the shared key, the example on the landing page |
+| Untrusted-input tests | prompt injection, no network calls, nothing executed, huge and odd input |
+| Evaluation suite | `docs/model-evaluation.md` matches the current engine |
+| Frontend build | TypeScript check and production build |
+| Lint, npm audit, pip-audit | code style and known package vulnerabilities |
+
+### Evaluation (synthetic data)
+
+```powershell
+cd C:\CyberRakshak\ai-service
+.\.venv\Scripts\python.exe -m evaluation.run          # print results, rewrite docs/model-evaluation.md
+.\.venv\Scripts\python.exe -m evaluation.run --check  # only check the file is up to date
+```
+
+Results on synthetic data are **not** real-world accuracy. See [docs/model-evaluation.md](docs/model-evaluation.md).
+
+After changing the rules, also run `.\.venv\Scripts\python.exe -m tools.make_examples` (the landing-page example).
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md): how the parts fit together (diagram)
+- [docs/api.md](docs/api.md): every endpoint, login, errors
+- [docs/security.md](docs/security.md): threats, controls and known gaps
+- [docs/privacy.md](docs/privacy.md): what is stored, for how long, third parties
+- [docs/model-evaluation.md](docs/model-evaluation.md): honest evaluation of the rule engines
+- [docs/deployment.md](docs/deployment.md): hosting plan (not deployed yet)
+- [STATUS.md](STATUS.md): what is done, partial, waiting, not built
+
 ## Deploy
 
-Not written yet (planned in Step 28).
+Not deployed yet. See [docs/deployment.md](docs/deployment.md) (Step 28).

@@ -1,9 +1,11 @@
-﻿import re
+import re
 from datetime import datetime, timezone
 
 from app.rules.rules import RULES, RULESET_VERSION
 from app.schemas.analysis import Finding, TextAnalysisResponse
 from app.services.url_analyzer import analyze_url
+from app.services.normalize import normalize_for_rules
+from app.services.language import UNSUPPORTED_STEP, UNSUPPORTED_SUMMARY, mostly_non_latin
 
 SEVERITY_WEIGHT = {"high": 3, "medium": 2, "low": 1}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -65,7 +67,7 @@ def _build_findings(text: str) -> list[Finding]:
 
 
 def analyze_text(text: str) -> TextAnalysisResponse:
-    cleaned = " ".join(text.split())
+    cleaned = normalize_for_rules(text)
     now = datetime.now(timezone.utc).isoformat()
 
     if len(cleaned) < MIN_LENGTH:
@@ -97,7 +99,14 @@ def analyze_text(text: str) -> TextAnalysisResponse:
         label = "no_significant_indicators"
         summary = "The current checks found no significant warning signs. This does not prove the message is safe."
 
+    unsupported_language = mostly_non_latin(cleaned)
+    if unsupported_language and label == "no_significant_indicators":
+        label = "unable_to_determine"
+        summary = UNSUPPORTED_SUMMARY
+
     next_steps: list[str] = []
+    if unsupported_language:
+        next_steps.append(UNSUPPORTED_STEP)
     for f in findings:
         if f.advice not in next_steps:
             next_steps.append(f.advice)

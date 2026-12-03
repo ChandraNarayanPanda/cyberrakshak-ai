@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 # Load ai-service/.env before anything reads the environment.
 load_dotenv()
 
-from fastapi import FastAPI  # noqa: E402
+from fastapi import FastAPI, Request  # noqa: E402
+from fastapi.exceptions import RequestValidationError  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
 
 from app.api.image import router as image_router  # noqa: E402
 from app.api.job import router as job_router  # noqa: E402
@@ -26,6 +28,17 @@ app.include_router(qr_router)
 app.include_router(image_router)
 
 startup_warning()
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_validation_error(request: Request, exc: RequestValidationError):
+    """Say which field is wrong, but never echo the submitted content back.
+    (The default handler repeats the input, and crashes on some broken Unicode.)"""
+    fields = []
+    for err in exc.errors():
+        loc = [str(x) for x in err.get("loc", []) if x != "body"]
+        fields.append({"field": ".".join(loc) or "body", "problem": str(err.get("type", "invalid"))})
+    return JSONResponse(status_code=422, content={"detail": "The request was not valid.", "fields": fields[:10]})
 
 
 @app.get("/api/v1/health")

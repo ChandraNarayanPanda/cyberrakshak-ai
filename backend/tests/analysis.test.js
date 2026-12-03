@@ -115,3 +115,26 @@ test('listing my reports needs a login', async () => {
   const res = await fetch(`${srv.url}/api/analyses/mine`);
   assert.equal(res.status, 401);
 });
+
+test('the backend never fetches a submitted link itself (only the AI service is called)', async () => {
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = (url, opts) => {
+    seen.push(String(url));
+    return realFetch(url, opts);
+  };
+  try {
+    for (const url of ['http://169.254.169.254/latest/meta-data/', 'http://localhost:27017/', 'file:///etc/passwd']) {
+      await realFetch(`${srv.url}/api/analyses/url`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
+      });
+    }
+    await realFetch(`${srv.url}/api/analyses`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'verify at http://127.0.0.1:6379/ now' }),
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.ok(seen.length >= 4);
+  for (const u of seen) assert.ok(u.startsWith(process.env.AI_SERVICE_URL), `unexpected fetch: ${u}`);
+});
