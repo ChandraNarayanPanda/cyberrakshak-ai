@@ -141,8 +141,12 @@ After changing the rules, also run `.\.venv\Scripts\python.exe -m tools.make_exa
 
 ## Deploy
 
-Not deployed yet. Everything is prepared; see [docs/deployment.md](docs/deployment.md) for click-by-click steps (Vercel, Render or Fly.io, MongoDB Atlas, email).
+Ready to deploy, all on free tiers: **website on Vercel**, **backend and AI service on Render**, **database on MongoDB Atlas**. Vercel cannot run the backend server or the AI service (the AI image with OpenCV and OCR models is about 730 MB).
 
+Follow [docs/deployment.md](docs/deployment.md): GitHub → Atlas → Render (one-click Blueprint) → Vercel → smoke test.
+
+- `render.yaml`: Render Blueprint for the backend and the AI service (generates the secrets and shares the AI key).
+- `scripts/smoke-test.js`: checks the live site from outside (health, HTTPS, headers, a check, sign-up and cookie, CSRF, AI service locked).
 - `frontend/vercel.json`: SPA fallback, `/api` rewrite to the backend, security headers.
 - `ai-service/Dockerfile`: production image (non-root, health check, pinned and hashed packages).
 - `.github/workflows/check.yml`: runs `check-all` and builds the image on every push.

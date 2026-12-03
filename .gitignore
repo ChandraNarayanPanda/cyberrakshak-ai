@@ -10,3 +10,6 @@ dist/
 build/
 .DS_Store
 test-qr/
+
+# Editor workspace files (personal)
+*.code-workspace

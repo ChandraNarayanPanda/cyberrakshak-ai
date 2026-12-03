@@ -1,0 +1,57 @@
+# Render Blueprint: creates the backend and the AI service in one go.
+# Render dashboard -> New -> Blueprint -> choose this repository.
+# Values marked "sync: false" are asked for in the dashboard. Never write secrets in this file.
+services:
+  # ---- AI service (Python, Docker). Measured peak memory 407 MiB, so the free 512 MB plan works.
+  - type: web
+    name: cyberrakshak-ai
+    runtime: docker
+    rootDir: ai-service
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AI_INTERNAL_KEY
+        generateValue: true          # Render creates a random key; the backend copies it below
+      - key: GOOGLE_SAFE_BROWSING_KEY
+        sync: false                  # optional; leave empty if you have no key
+
+  # ---- Backend (Node.js)
+  - type: web
+    name: cyberrakshak-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COMMUNITY_HASH_KEY
+        generateValue: true          # choose once; changing it later breaks community report matching
+      - key: AI_INTERNAL_KEY
+        fromService:                 # the same value as the AI service, copied automatically
+          type: web
+          name: cyberrakshak-ai
+          envVarKey: AI_INTERNAL_KEY
+      - key: AI_SERVICE_URL
+        sync: false                  # https://cyberrakshak-ai.onrender.com (copy from the AI service page)
+      - key: MONGODB_URI
+        sync: false                  # Atlas connection string of a readWrite-only user, ending in /cyberrakshak
+      - key: CLIENT_ORIGIN
+        sync: false                  # your exact Vercel address, e.g. https://cyberrakshak.vercel.app
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false                  # e.g. CyberRakshak <no-reply@yourdomain.com>

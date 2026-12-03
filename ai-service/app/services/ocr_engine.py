@@ -26,7 +26,15 @@ def _get_engine():
             from rapidocr_onnxruntime import RapidOCR
         except ImportError as err:
             raise OcrUnavailable("The text-reading engine is not installed on the server.") from err
-        _engine = RapidOCR()
+        # Cap the text-detection input at 1280 px on the longest side (default: at least
+        # 736 px on the SHORTEST side, which made tall phone screenshots huge). Same text in
+        # our tests, faster, and it keeps memory low enough for 512 MB hosting plans.
+        # det_model_path must be passed too, because of a bug in rapidocr 1.2.3.
+        import rapidocr_onnxruntime
+        from pathlib import Path
+
+        det_model = Path(rapidocr_onnxruntime.__file__).parent / "models" / "ch_PP-OCRv3_det_infer.onnx"
+        _engine = RapidOCR(det_limit_type="max", det_limit_side_len=1280, det_model_path=str(det_model))
     return _engine
 
 

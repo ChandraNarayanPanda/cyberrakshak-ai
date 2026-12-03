@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automated test or a manual run was done.
+Last updated: 2026-12-03 (project finished; ready to deploy). Honest list. "Tested" means an automated test or a manual run was done.
 
 ## Implemented
 
@@ -38,7 +38,8 @@ Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automat
   Tested with a local Vercel stand-in + real backend + AI service: 22 checks, 0 CSP violations on 15 pages, 3D hero and PDF.
   AI service: `Dockerfile` (python:3.13-slim pinned by digest, non-root, read-only code, health check, `$PORT`, docs off, key required)
   + `.dockerignore`; `requirements.in` → hashed `requirements.txt` (36 packages); `requirements-dev.txt`; OCR models load at startup.
-  Tested in Docker with 1 GB RAM / 1 CPU: healthy, 401 without key, 503 with no key configured, text/QR/OCR work, peak 535 MiB, no OOM.
+  Tested in Docker: healthy, 401 without key, 503 with no key configured, text/QR/OCR work.
+  OCR detection input capped at 1280 px: peak memory 407 MiB with a 512 MB limit (5 screenshots in a row, no crash; before: out-of-memory), 12-17 s per screenshot.
   `backend/scripts/check-db.js` (read-only): database name, TTL and unique indexes all present; flags too-powerful database users.
   `.github/workflows/check.yml`: check-all + Docker build on every push. The same steps passed in a clean Linux container.
   `docs/deployment.md`: click-by-click guide.
@@ -46,6 +47,10 @@ Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automat
   so **lint runs again** and its 11 findings were fixed (state set inside effects, unused assignments);
   `nodemon` replaced by Node's built-in `node --watch` (removes the 2 moderate advisories);
   `pip-audit` installed: **0 known vulnerabilities** in npm (backend, frontend) and Python (lock file + venv; `opentelemetry-api` updated).
+- Finishing (ready to deploy): `render.yaml` Blueprint (backend + AI service on Render free, shared key copied automatically);
+  `scripts/smoke-test.js` for the live site (tested locally: 21 passed; it also catches an AI service without a key);
+  `docs/deployment.md` rewritten as one beginner path: GitHub -> Atlas -> Render -> Vercel -> smoke test.
+  Browser sweep of all 22 pages on the running app (sign-up, analysis, dashboard, account deletion): 0 errors.
 
 ## Partial
 
@@ -58,7 +63,7 @@ Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automat
 - No Open Graph image yet.
 - Hero shows the name **CyberRakshyak** and tagline "Your Shield Against Spam & Fraud" (owner's choice). The rest of the site still says **CyberRakshak AI**. Rename everywhere only if the owner asks.
 - 3D hero bundle: about 600 KB uncompressed / 151 KB gzipped (three.js's renderer alone is about 600 KB uncompressed). Loaded only after the page shows. Not tested on a real phone GPU.
-- Screenshot OCR takes about 21 seconds per image on 1 CPU in Docker (measured). Other checks take under a second.
+- Screenshot OCR takes about 12-17 seconds per image on 1 CPU (measured). Other checks take under a second.
 - `TRUST_PROXY` (1 or 2) must be chosen on the real hosts. NOT TESTED.
 - CSP is report-only until it has run live without reports.
 
@@ -68,11 +73,11 @@ Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automat
 - **Create a production database user** with only `readWrite` on `cyberrakshak`. Today's user has `atlasAdmin` (`check-db.js` reports FAIL).
 - Real email sending (SMTP provider with a verified sender domain). Required in production.
 - Development now uses a local MongoDB in Docker (`cyberrakshak-mongo`), because Atlas kept blocking this computer's changing IP. Atlas is still the plan for production.
-- Decisions: AI service host (Render or Fly.io, needs 1 GB RAM) and email provider.
-- Fill in `frontend/vercel.json` with the real backend address.
+- Choose an email provider (verified sender domain).
+- `frontend/vercel.json` points at `https://cyberrakshak-backend.onrender.com`; change it if Render gives a different address.
 - Google Safe Browsing key (optional, non-commercial only).
 
 ## Not built yet
 
-- Step 29: go live (deploy AI service, backend, frontend; `scripts/smoke-test.js`; final checklist).
+- Deployment itself (done by the owner with their accounts): follow docs/deployment.md, then run `scripts/smoke-test.js`.
 - Machine-learning model, browser extension, audio analyzer, Hindi/Odia support.
