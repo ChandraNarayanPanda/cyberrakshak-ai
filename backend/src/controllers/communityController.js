@@ -1,6 +1,7 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const CommunityReport = require('../models/CommunityReport');
 const { TYPES, hashIndicator, normalize, cleanText } = require('../utils/indicators');
+const logger = require('../utils/logger');
 
 const CATEGORIES = ['phishing_link', 'fake_job', 'impersonation', 'scam_message', 'scam_number', 'payment_request'];
 const DAY = 24 * 60 * 60 * 1000;
@@ -58,7 +59,7 @@ async function createReport(req, res) {
     return res.status(201).json({ ok: true, message: THANKS });
   } catch (err) {
     if (err && err.code === 11000) return res.json({ ok: true, message: THANKS });
-    console.error('Community report error:', err.message);
+    logger.error('community_report_error', { message: err.message });
     return res.status(500).json({ error: 'Could not save your report. Please try again.' });
   }
 }
@@ -82,7 +83,7 @@ async function lookup(req, res) {
       reportCount: docs.reduce((sum, d) => sum + d.reportCount, 0),
     });
   } catch (err) {
-    console.error('Community lookup error:', err.message);
+    logger.error('community_lookup_error', { message: err.message });
     return res.status(500).json({ error: 'Could not look that up right now. No result was produced, so please do not assume it is safe.' });
   }
 }

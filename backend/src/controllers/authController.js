@@ -1,10 +1,11 @@
-﻿const bcrypt = require('bcryptjs');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const AuthToken = require('../models/AuthToken');
 const { setAuthCookie, clearAuthCookie } = require('../middleware/auth');
 const { newToken, hashToken } = require('../utils/tokens');
 const { passwordProblem } = require('../utils/password');
 const { sendMail } = require('../services/mailer');
+const logger = require('../utils/logger');
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
@@ -58,13 +59,13 @@ async function register(req, res) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({ displayName, email, passwordHash });
     setAuthCookie(res, user);
-    sendVerification(user).catch((err) => console.error('Could not send the verification email:', err.message));
+    sendVerification(user).catch((err) => logger.error('could_not_send_the_verification_email', { message: err.message }));
     return res.status(201).json({ user: publicUser(user) });
   } catch (err) {
     if (err && err.code === 11000) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
-    console.error('Register error:', err.message);
+    logger.error('register_error', { message: err.message });
     return res.status(500).json({ error: 'Could not create the account. Please try again.' });
   }
 }
@@ -103,7 +104,7 @@ async function login(req, res) {
     setAuthCookie(res, user);
     return res.json({ user: publicUser(user) });
   } catch (err) {
-    console.error('Login error:', err.message);
+    logger.error('login_error', { message: err.message });
     return res.status(500).json({ error: 'Could not log in. Please try again.' });
   }
 }
@@ -130,7 +131,7 @@ async function verifyEmail(req, res) {
     await User.updateOne({ _id: doc.userId }, { $set: { emailVerified: true } });
     return res.json({ ok: true });
   } catch (err) {
-    console.error('Verify email error:', err.message);
+    logger.error('verify_email_error', { message: err.message });
     return res.status(500).json({ error: 'Could not verify your email. Please try again.' });
   }
 }
@@ -143,7 +144,7 @@ async function resendVerification(req, res) {
     await sendVerification(req.user);
     return res.json({ ok: true, message: 'We sent you a new link. Please check your inbox and spam folder.' });
   } catch (err) {
-    console.error('Resend verification error:', err.message);
+    logger.error('resend_verification_error', { message: err.message });
     return res.status(503).json({ error: 'We could not send the email right now. Please try again later.' });
   }
 }
@@ -168,7 +169,7 @@ async function forgotPassword(req, res) {
         text: `Hi ${user.displayName},\n\nWe received a request to reset your password. Open this link within 1 hour:\n${link}\n\nIf you did not ask for this, you can ignore this message. Your password will not change.\n`,
       });
     } catch (err) {
-      console.error('Reset email error:', err.message);
+      logger.error('reset_email_error', { message: err.message });
     }
   });
 }
@@ -202,7 +203,7 @@ async function resetPassword(req, res) {
     clearAuthCookie(res);
     return res.json({ ok: true });
   } catch (err) {
-    console.error('Reset password error:', err.message);
+    logger.error('reset_password_error', { message: err.message });
     return res.status(500).json({ error: 'Could not reset the password. Please try again.' });
   }
 }
@@ -224,7 +225,7 @@ async function changePassword(req, res) {
     setAuthCookie(res, req.user); // keep this device signed in
     return res.json({ ok: true });
   } catch (err) {
-    console.error('Change password error:', err.message);
+    logger.error('change_password_error', { message: err.message });
     return res.status(500).json({ error: 'Could not change the password. Please try again.' });
   }
 }

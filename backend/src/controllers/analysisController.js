@@ -1,7 +1,8 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
 const Feedback = require('../models/Feedback');
 const { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot } = require('../services/aiClient');
+const logger = require('../utils/logger');
 
 const UNAVAILABLE =
   'The analysis service is unavailable right now. No result was produced, so please do not assume it is safe.';
@@ -12,8 +13,9 @@ async function run(req, res, inputType, callAi) {
   try {
     result = await callAi();
   } catch (err) {
-    console.error('AI service error:', err.message);
-    if (err.status >= 400 && err.status < 500) return res.status(400).json({ error: err.detail || 'The submitted content could not be analyzed.' });
+    logger.error('ai_service_error', { requestId: req.id, status: err.status, message: err.message });
+    // 401/403 mean the shared key is wrong: a server problem, not the user's content.
+    if (err.status >= 400 && err.status < 500 && err.status !== 401 && err.status !== 403) return res.status(400).json({ error: err.detail || 'The submitted content could not be analyzed.' });
     return res.status(503).json({ error: UNAVAILABLE });
   }
 
@@ -43,7 +45,7 @@ async function run(req, res, inputType, callAi) {
       });
       id = saved._id;
     } catch (err) {
-      console.error('Could not save analysis:', err.message);
+      logger.error('could_not_save_analysis', { message: err.message });
     }
   }
 

@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
@@ -9,9 +9,14 @@ const userRoutes = require('./routes/userRoutes');
 const { csrfOriginCheck } = require('./middleware/csrf');
 const communityRoutes = require('./routes/communityRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const { requestId, accessLog } = require('./middleware/requestContext');
+const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+app.disable('x-powered-by');
+app.use(requestId);
+app.use(accessLog);
 app.use(helmet());
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
@@ -40,6 +45,8 @@ app.use('/api/admin', adminRoutes);
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
+
+app.use(errorHandler);
 
 module.exports = app;
 

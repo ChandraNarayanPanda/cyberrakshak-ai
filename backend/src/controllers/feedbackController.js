@@ -1,6 +1,7 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const Analysis = require('../models/Analysis');
 const Feedback = require('../models/Feedback');
+const logger = require('../utils/logger');
 
 const RATINGS = ['helpful', 'too_cautious', 'missed_something', 'unclear'];
 
@@ -46,7 +47,7 @@ async function createFeedback(req, res) {
     );
     return res.json({ ok: true });
   } catch (err) {
-    console.error('Feedback error:', err.message);
+    logger.error('feedback_error', { message: err.message });
     return res.status(500).json({ error: 'Could not save your feedback. Please try again.' });
   }
 }

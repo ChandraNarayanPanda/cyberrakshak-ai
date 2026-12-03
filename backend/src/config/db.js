@@ -1,18 +1,19 @@
 const mongoose = require('mongoose');
+const logger = require('../utils/logger');
 
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
-    console.error('MONGODB_URI is missing in backend/.env');
+    logger.error('config_error', { message: 'MONGODB_URI is missing in backend/.env' });
     process.exit(1);
   }
 
   try {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-    console.log('MongoDB connected');
+    logger.info('mongodb_connected');
   } catch (err) {
-    console.error('MongoDB connection failed:', err.message);
+    logger.error('mongodb_connection_failed', { message: err.message });
     process.exit(1);
   }
 }

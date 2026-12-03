@@ -1,4 +1,12 @@
-﻿const AI_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
+const aiUrl = () => process.env.AI_SERVICE_URL || 'http://localhost:8000';
+
+// The private shared key proves to the AI service that the call comes from this backend.
+function authHeaders(extra = {}) {
+  const headers = { ...extra };
+  const key = (process.env.AI_INTERNAL_KEY || '').trim();
+  if (key) headers['X-Internal-Key'] = key;
+  return headers;
+}
 
 async function parse(res) {
   if (!res.ok) {
@@ -12,9 +20,9 @@ async function parse(res) {
 }
 
 async function post(path, body) {
-  const res = await fetch(`${AI_URL}${path}`, {
+  const res = await fetch(`${aiUrl()}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   });
@@ -29,8 +37,9 @@ async function analyzeQr(buffer, mimeType, contextReceive) {
   const form = new FormData();
   form.append('image', new Blob([buffer], { type: mimeType }), 'upload');
   form.append('context_receive', contextReceive ? 'true' : 'false');
-  const res = await fetch(`${AI_URL}/api/v1/analyze/qr`, {
+  const res = await fetch(`${aiUrl()}/api/v1/analyze/qr`, {
     method: 'POST',
+    headers: authHeaders(),
     body: form,
     signal: AbortSignal.timeout(25000),
   });
@@ -40,14 +49,15 @@ async function analyzeQr(buffer, mimeType, contextReceive) {
 async function analyzeScreenshot(buffer, mimeType) {
   const form = new FormData();
   form.append('image', new Blob([buffer], { type: mimeType }), 'upload');
-  const res = await fetch(`${AI_URL}/api/v1/analyze/image`, {
+  const res = await fetch(`${aiUrl()}/api/v1/analyze/image`, {
     method: 'POST',
+    headers: authHeaders(),
     body: form,
     signal: AbortSignal.timeout(60000),
   });
   return parse(res);
 }
 
-module.exports = { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
+module.exports = { authHeaders, analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
 
 
