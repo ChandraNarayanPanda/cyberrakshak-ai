@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { analyzeText, analyzeUrl, type AnalysisResult, type UrlExtras } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
@@ -51,11 +51,11 @@ export default function Analyze() {
         Never paste real passwords, OTPs or card numbers. Got a QR code? <Link to="/qr" className="text-cyan-glow underline">Use the QR Safety Checker</Link>.
       </p>
 
-      <div className="mt-5 flex gap-2" role="tablist" aria-label="What do you want to check?">
-        <button type="button" role="tab" aria-selected={mode === 'text'} className={tabClass(mode === 'text')} onClick={() => switchMode('text')}>
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="What do you want to check?">
+        <button type="button" aria-pressed={mode === 'text'} className={tabClass(mode === 'text')} onClick={() => switchMode('text')}>
           Message
         </button>
-        <button type="button" role="tab" aria-selected={mode === 'url'} className={tabClass(mode === 'url')} onClick={() => switchMode('url')}>
+        <button type="button" aria-pressed={mode === 'url'} className={tabClass(mode === 'url')} onClick={() => switchMode('url')}>
           Link (LinkShield)
         </button>
       </div>

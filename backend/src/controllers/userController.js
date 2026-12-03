@@ -1,8 +1,9 @@
-﻿const bcrypt = require('bcryptjs');
+const bcrypt = require('bcryptjs');
 const Analysis = require('../models/Analysis');
 const Feedback = require('../models/Feedback');
 const CommunityReport = require('../models/CommunityReport');
 const User = require('../models/User');
+const AuthToken = require('../models/AuthToken');
 const { clearAuthCookie } = require('../middleware/auth');
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -139,6 +140,7 @@ async function deleteAccount(req, res) {
   await CommunityReport.updateMany({ reporters: req.user._id }, { $pull: { reporters: req.user._id } });
   await CommunityReport.updateMany({ 'disputes.userId': req.user._id }, { $pull: { disputes: { userId: req.user._id } } });
   await CommunityReport.updateMany({ createdBy: req.user._id }, { $set: { createdBy: null } });
+  await AuthToken.deleteMany({ userId: req.user._id });
   await User.deleteOne({ _id: req.user._id });
   clearAuthCookie(res);
   res.json({ ok: true });

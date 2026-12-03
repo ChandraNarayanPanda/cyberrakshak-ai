@@ -1,4 +1,4 @@
-﻿export type BotLink = { label: string; to?: string; href?: string }
+export type BotLink = { label: string; to?: string; href?: string }
 export type BotReply = { text: string; links?: BotLink[]; chips?: string[] }
 
 type Intent = { id: string; priority: number; patterns: RegExp[]; reply: BotReply }
@@ -175,8 +175,9 @@ const INTENTS: Intent[] = [
     patterns: [/privacy|private|stor(e|ed|age)|saved?\b|my data|delete|safe to paste|secure|encrypt|retention|30 days|who can see|share my/],
     reply: {
       text:
-        "Here is how your data is handled:\n• What you paste is **not stored**. Only a short **result summary** is saved (label, categories, warning titles, short evidence with numbers hidden).\n• Summaries **auto-delete after 30 days**.\n• Logged in: only you can see and delete them. As a guest, results aren't linked to anyone.\n• We **never open** your links. (If you tick the optional Google Safe Browsing check, that link address is sent to Google.)\n• Passwords are **hashed**, not stored as plain text.\n• Data lives in a cloud database (MongoDB Atlas).\n• This chat runs in your browser and sends nothing.\n\nStill, please don't type passwords, OTPs or card numbers anywhere, including here.",
-      chips: ['How do I sign up?', 'How accurate is it?'],
+        "Here is how your data is handled:\n• The full message or image you check is **not stored**. Only a short **result summary** is saved (label, categories, warning titles, and the short matched phrases with long numbers hidden).\n• Summaries **auto-delete**: after 7, 30 or 90 days if you are logged in (your choice, default 30), or after 30 days for guests. Logged in, you can also turn saving off.\n• Logged in: only you can see and delete them. As a guest, results aren't linked to anyone.\n• We **never open** your links. (If you tick the optional Google Safe Browsing check, that link address is sent to Google.)\n• Passwords are **hashed**, not stored as plain text.\n• Data lives in a cloud database (MongoDB Atlas).\n• One login cookie only. No tracking, ads or analytics.\n• This chat runs in your browser and sends nothing.\n\nThe full details are in the **Privacy Policy**. Still, please don't type passwords, OTPs or card numbers anywhere, including here.",
+      links: [{ label: 'Privacy Policy', to: '/privacy' }, { label: 'Privacy Center', to: '/privacy-center' }],
+      chips: ['How do I sign up?', 'How accurate is it?', 'Terms of use'],
     },
   },
   {
@@ -237,7 +238,7 @@ const INTENTS: Intent[] = [
     id: 'pricing',
     priority: 12,
     patterns: [/price|pricing|cost|\bfree\b|paid|subscription|how much/],
-    reply: { text: "I don't have any pricing information. CyberRakshak AI is still under construction, and I don't want to guess. You can try the working features by opening the Analyze page.", links: [{ label: 'Open Analyze', to: '/analyze' }] },
+    reply: { text: "Every feature is **free to use today**, with no ads, and you don't need an account to run a check. I can't promise anything about the future, because the project is still being built.", links: [{ label: 'Open Analyze', to: '/analyze' }] },
   },
   {
     id: 'creator',
@@ -257,7 +258,8 @@ const INTENTS: Intent[] = [
     patterns: [/not working|error|unreachable|unavailable|can'?t (log|sign|open)|failed|problem|stuck|slow|broken|something went wrong/],
     reply: {
       text:
-        "If something isn't working:\n1. Refresh the page (Ctrl + Shift + R) and try again.\n2. Check your internet connection.\n3. If you see **\"Backend unreachable\"** or **\"service is unavailable\"**, the servers may be busy or offline. Wait a minute and retry.\n4. If login fails, check your email and password (min 8 characters).\n\n**Important:** when you see an error, no result was produced. Don't treat that as \"safe\". Verify the message another way.",
+        "If something isn't working:\n1. Refresh the page (Ctrl + Shift + R) and try again.\n2. Check your internet connection.\n3. If a yellow bar says the **server cannot be reached** or the **checking service is not answering**, the servers may be waking up or offline. Click **Try again** on the bar after a minute. The **Service status** page explains what you can do meanwhile.\n4. If a page says **\"This page stopped working\"**, click **Reload the page**.\n5. If login fails, check your email and password (min 8 characters).\n\n**Important:** when you see an error, no result was produced. Don't treat that as \"safe\". Verify the message another way.",
+      links: [{ label: 'Service status', to: '/unavailable' }, { label: '🚨 Emergency page', to: '/emergency' }],
       chips: ['How do I sign up?', 'Quick tour'],
     },
   },
@@ -332,7 +334,19 @@ const INTENTS: Intent[] = [
       links: [{ label: 'Open Community', to: '/community' }, { label: 'Report something', to: '/community/report' }, { label: 'Emergency page', to: '/emergency' }],
       chips: ['Is my data private?', 'I think I was scammed'],
     },
-  },]
+  },
+  {
+    id: 'legal',
+    priority: 26,
+    patterns: [/privacy policy|terms|conditions|cookies?|legal|contact (you|the team|us)|grievance|who runs|gdpr|dpdp/],
+    reply: {
+      text:
+        "You can read both in plain language. The links are also at the bottom of every page:\n\n• **Privacy Policy**: what is stored and for how long, the one login cookie (no tracking), which companies handle data (MongoDB Atlas, an email provider, hosting, and Google Safe Browsing only if you tick the box), and how to download or delete your data.\n• **Terms of Use**: what results mean and their limits, fair use, and Community Watch rules.\n\nBoth are still **drafts** that a qualified person needs to review before launch. Contact details will be added there.",
+      links: [{ label: 'Privacy Policy', to: '/privacy' }, { label: 'Terms of Use', to: '/terms' }, { label: 'Privacy Center', to: '/privacy-center' }],
+      chips: ['Is my data private?', 'How accurate is it?'],
+    },
+  },
+]
 
 export const PASTE_REPLY: BotReply = {
   text:

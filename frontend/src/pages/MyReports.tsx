@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { deleteReport, getMyReports, type ReportSummary } from '../services/api'
@@ -52,7 +52,7 @@ export default function MyReports() {
     <section className="mx-auto max-w-4xl px-6 py-10">
       <h1 className="text-3xl font-bold">My <span className="text-gradient">Reports</span></h1>
       <p className="mt-2 text-sm text-slate-400">
-        Only you can see these. We keep the result summary, not the original text or link, and reports are deleted automatically after 30 days.
+        Only you can see these. We keep a short result summary (with the matched phrases or link parts), not the full original text, and reports are deleted automatically after the period you chose in the Privacy Center.
       </p>
 
       {error && <p role="alert" className="mt-4 rounded-md border border-red-500 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}

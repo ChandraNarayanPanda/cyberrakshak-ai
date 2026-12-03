@@ -11,6 +11,7 @@ const communityRoutes = require('./routes/communityRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const { requestId, accessLog } = require('./middleware/requestContext');
 const { errorHandler } = require('./middleware/errorHandler');
+const { aiHealth } = require('./services/aiClient');
 
 const app = express();
 
@@ -27,11 +28,14 @@ app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use(csrfOriginCheck);
 
-app.get('/api/health', (req, res) => {
+// Always answers 200 while the backend runs, so hosting health checks pass.
+// "analysis" tells the website whether checks can run right now.
+app.get('/api/health', async (req, res) => {
   res.json({
     status: 'ok',
     service: 'cyberrakshak-backend',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    analysis: await aiHealth(),
     time: new Date().toISOString(),
   });
 });

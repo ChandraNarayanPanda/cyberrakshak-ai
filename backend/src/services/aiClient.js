@@ -58,6 +58,26 @@ async function analyzeScreenshot(buffer, mimeType) {
   return parse(res);
 }
 
-module.exports = { authHeaders, analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
+// Is the AI service answering? Cached for 15 seconds so health checks stay cheap.
+let healthCache = { at: 0, value: null };
+
+async function aiHealth() {
+  if (healthCache.value && Date.now() - healthCache.at < 15000) return healthCache.value;
+  let value = 'unavailable';
+  try {
+    const res = await fetch(`${aiUrl()}/api/v1/health`, { signal: AbortSignal.timeout(2000) });
+    if (res.ok) value = 'available';
+  } catch {
+    value = 'unavailable';
+  }
+  healthCache = { at: Date.now(), value };
+  return value;
+}
+
+function resetHealthCache() {
+  healthCache = { at: 0, value: null };
+}
+
+module.exports = { aiHealth, resetHealthCache, authHeaders, analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot };
 
 

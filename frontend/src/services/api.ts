@@ -1,14 +1,15 @@
-﻿const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
 
 export type HealthResponse = {
   status: string
   service: string
   database: string
+  analysis?: 'available' | 'unavailable'
   time: string
 }
 
 export async function getHealth(): Promise<HealthResponse> {
-  const res = await fetch(`${API_URL}/api/health`)
+  const res = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(8000), cache: 'no-store' })
   if (!res.ok) throw new Error('Backend returned an error')
   return res.json()
 }

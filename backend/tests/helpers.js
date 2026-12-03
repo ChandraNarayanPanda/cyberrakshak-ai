@@ -4,6 +4,8 @@ process.env.JWT_SECRET = 'test-jwt-secret-'.padEnd(48, 'x');
 process.env.COMMUNITY_HASH_KEY = 'test-community-key-'.padEnd(48, 'y');
 process.env.CLIENT_ORIGIN = 'http://localhost:5173';
 process.env.AI_INTERNAL_KEY = 'test-internal-key-'.padEnd(48, 'z');
+// Port 9 is closed: tests never reach a real AI service by accident.
+process.env.AI_SERVICE_URL = 'http://127.0.0.1:9';
 
 const http = require('http');
 const mongoose = require('mongoose');

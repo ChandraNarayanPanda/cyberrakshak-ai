@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { analyzeJob, type AnalysisResult, type JobExtras } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 
@@ -88,7 +88,7 @@ export default function JobGuard() {
         <div className="mt-1 text-right text-xs text-slate-500">{text.length} / 5000</div>
 
         <p className="mt-2 text-xs text-slate-500">
-          We never open the link, and we do not look up the company. Please don't paste Aadhaar, PAN, bank or card numbers. We keep only a short result summary (it can include the email domain or link address), deleted after 30 days.
+          We never open the link, and we do not look up the company. Please don't paste Aadhaar, PAN, bank or card numbers. We keep only a short result summary (it can include the email domain or link address), deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days).
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">

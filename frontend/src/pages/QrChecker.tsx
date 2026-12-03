@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { analyzeQr, type AnalysisResult, type DecodedItem } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 import { Link } from 'react-router-dom'
@@ -168,7 +168,7 @@ export default function QrChecker() {
         </div>
 
         <p className="mt-3 text-xs text-slate-500">
-          Your image is checked in memory and is not stored. We never open links or contact your bank. We keep only a short result summary (UPI IDs are partly hidden), deleted after 30 days.
+          Your image is checked in memory and is not stored. We never open links or contact your bank. We keep only a short result summary (UPI IDs are partly hidden), deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days).
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">

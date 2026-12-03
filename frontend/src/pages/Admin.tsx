@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import {
   adminAudit,
@@ -100,9 +100,9 @@ export default function Admin() {
       <h1 className="text-3xl font-bold">Administrator <span className="text-gradient">dashboard</span></h1>
       <p className="mt-1 text-sm text-slate-400">Every action here is recorded in the audit log. Access is checked on the server.</p>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Admin sections">
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setMessage(null) }} className={`rounded-md px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-electric text-white' : 'border border-slate-700 text-slate-300 hover:text-white'}`}>
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setMessage(null) }} className={`rounded-md px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-electric text-white' : 'border border-slate-700 text-slate-300 hover:text-white'}`}>
             {t.label}
           </button>
         ))}
@@ -206,10 +206,10 @@ export default function Admin() {
           {audit.length === 0 ? (
             <p className="text-slate-400">No administrator actions have been recorded yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-white/10" tabIndex={0} role="region" aria-label="Audit log (scrolls sideways on small screens)">
               <table className="w-full text-left text-sm">
                 <thead className="bg-white/5 text-xs uppercase tracking-wide text-slate-400">
-                  <tr><th className="px-3 py-2">When</th><th className="px-3 py-2">Who</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Note</th></tr>
+                  <tr><th scope="col" className="px-3 py-2">When</th><th scope="col" className="px-3 py-2">Who</th><th scope="col" className="px-3 py-2">Action</th><th scope="col" className="px-3 py-2">Note</th></tr>
                 </thead>
                 <tbody>
                   {audit.map((a) => (

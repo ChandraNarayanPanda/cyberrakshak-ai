@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { WELCOME, getReply, type BotLink, type BotReply } from '../chatbot/knowledge'
 
@@ -33,6 +33,13 @@ export default function ChatBot() {
   const idRef = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const launcherRef = useRef<HTMLButtonElement>(null)
+
+  // Close the chat and put keyboard focus back on the round button.
+  function closeChat() {
+    setOpen(false)
+    window.setTimeout(() => launcherRef.current?.focus(), 0)
+  }
 
   // Greeting bubble: shown once per visit
   useEffect(() => {
@@ -93,7 +100,7 @@ export default function ChatBot() {
       {/* Floating avatar button */}
       <div className={`fixed bottom-4 right-4 z-50 ${open ? 'hidden sm:block' : ''}`}>
         {teaser && !open && (
-          <div className="pop-in absolute bottom-[5.5rem] right-0 w-56 rounded-2xl rounded-br-sm border border-cyan-glow/30 bg-navy-900/95 p-3 text-sm shadow-xl backdrop-blur">
+          <div className="pop-in absolute bottom-[4.25rem] right-0 w-56 sm:bottom-[5.5rem] rounded-2xl rounded-br-sm border border-cyan-glow/30 bg-navy-900/95 p-3 text-sm shadow-xl backdrop-blur">
             <button type="button" onClick={() => setTeaser(false)} aria-label="Dismiss greeting" className="absolute right-2 top-1 text-slate-500 hover:text-white">✕</button>
             <span className="wave mr-1" aria-hidden="true">👋</span>
             Hi! I'm <strong>Rakshak</strong>. Need help using CyberRakshak AI?
@@ -102,13 +109,14 @@ export default function ChatBot() {
         <div className="chat-bob">
           <button
             type="button"
-            onClick={() => (open ? setOpen(false) : openChat())}
+            ref={launcherRef}
+            onClick={() => (open ? closeChat() : openChat())}
             aria-label={open ? 'Close chat with Rakshak' : 'Open chat with Rakshak, the CyberRakshak AI guide'}
             aria-expanded={open}
-            className="group relative block h-20 w-20 rounded-full transition-transform hover:scale-105"
+            className="group relative block h-14 w-14 rounded-full transition-transform hover:scale-105 sm:h-20 sm:w-20"
           >
             <span className="chat-ring absolute -inset-1 rounded-full" aria-hidden="true" />
-            <img src={AVATAR} width={80} height={80} alt="" className="relative h-20 w-20 rounded-full border-2 border-navy-950 object-cover" />
+            <img src={AVATAR} width={80} height={80} alt="" className="relative h-14 w-14 rounded-full border-2 border-navy-950 object-cover sm:h-20 sm:w-20" />
             <span className="absolute bottom-0.5 right-0.5 flex h-3.5 w-3.5" aria-hidden="true">
               <span className="pulse-dot absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
               <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-navy-950 bg-emerald-400" />
@@ -122,8 +130,8 @@ export default function ChatBot() {
         <div
           role="dialog"
           aria-label="Chat with Rakshak"
-          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-          className="pop-in fixed bottom-4 right-4 z-50 flex h-[34rem] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/15 bg-navy-900/95 shadow-2xl shadow-black/60 backdrop-blur sm:bottom-28"
+          onKeyDown={(e) => e.key === 'Escape' && closeChat()}
+          className="pop-in fixed bottom-4 right-4 z-50 flex h-[34rem] max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/15 bg-navy-900/95 shadow-2xl shadow-black/60 backdrop-blur sm:bottom-28"
         >
           <div className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-electric/25 to-cyan-glow/10 px-4 py-3">
             <img src={AVATAR} width={48} height={48} alt="" className="h-12 w-12 rounded-full border border-cyan-glow/60 object-cover" />
@@ -136,13 +144,13 @@ export default function ChatBot() {
             <button type="button" onClick={() => { setMessages([]); addMessage('bot', WELCOME) }} className="rounded px-2 py-1 text-xs text-slate-400 hover:text-white" aria-label="Start a new chat">
               Reset
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded px-2 py-1 text-slate-300 hover:text-white" aria-label="Close chat">
+            <button type="button" onClick={closeChat} className="rounded px-2 py-1 text-slate-300 hover:text-white" aria-label="Close chat">
               ✕
             </button>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-            <img src={AVATAR} width={176} height={176} alt="Rakshak, the CyberRakshak AI guide" className="mx-auto mb-1 h-44 w-44 rounded-2xl border border-cyan-glow/30 object-cover shadow-lg shadow-electric/30" />
+            <img src={AVATAR} width={176} height={176} alt="Rakshak, the CyberRakshak AI guide" className="mx-auto mb-1 h-28 w-28 rounded-2xl sm:h-44 sm:w-44 border border-cyan-glow/30 object-cover shadow-lg shadow-electric/30" />
             {messages.map((m) => (
               <div key={m.id} className={`pop-in flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[88%] space-y-1.5 rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
@@ -179,7 +187,7 @@ export default function ChatBot() {
               </div>
             ))}
             {typing && (
-              <div className="flex justify-start" aria-label="Rakshak is typing">
+              <div className="flex justify-start" role="status" aria-label="Rakshak is typing">
                 <div className="flex gap-1 rounded-2xl rounded-bl-sm border border-white/10 bg-navy-800/80 px-4 py-3">
                   {[0, 1, 2].map((i) => (
                     <span key={i} className="typing-dot h-2 w-2 rounded-full bg-cyan-glow" style={{ animationDelay: `${i * 0.18}s` }} />

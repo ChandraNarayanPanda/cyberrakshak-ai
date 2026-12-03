@@ -1,8 +1,10 @@
-﻿import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import ChatBot from '../components/ChatBot'
 import VerifyBanner from '../components/VerifyBanner'
+import ServiceBanner from '../components/ServiceBanner'
+import ErrorBoundary from '../components/ErrorBoundary'
 import { useAuth } from '../context/AuthContext'
 
 const TOOLS = [
@@ -11,6 +13,38 @@ const TOOLS = [
   { to: '/qr', label: 'QR Checker', hint: 'See where a QR code leads' },
   { to: '/screenshot', label: 'Screenshot Analyzer', hint: 'Read and check a chat screenshot' },
 ]
+
+const SITE = 'CyberRakshak AI'
+const TITLES: [string, string][] = [
+  ['/analyze', 'Check a message or link'],
+  ['/jobguard', 'JobGuard: check a job offer'],
+  ['/qr', 'QR Safety Checker'],
+  ['/screenshot', 'Screenshot Analyzer'],
+  ['/emergency', 'Emergency Response Center'],
+  ['/awareness/quiz', 'Scam safety quiz'],
+  ['/awareness', 'Cyber Awareness Hub'],
+  ['/community/report', 'Report to Community Watch'],
+  ['/community', 'Community Watch'],
+  ['/dashboard', 'Dashboard'],
+  ['/my-reports', 'My Reports'],
+  ['/privacy-center', 'Privacy Center'],
+  ['/privacy', 'Privacy Policy'],
+  ['/terms', 'Terms of Use'],
+  ['/security', 'Security'],
+  ['/admin', 'Administrator'],
+  ['/login', 'Log in'],
+  ['/register', 'Sign up'],
+  ['/verify-email', 'Verify email'],
+  ['/forgot-password', 'Forgot password'],
+  ['/reset-password', 'Reset password'],
+  ['/unavailable', 'Service unavailable'],
+]
+
+function titleFor(pathname: string): string {
+  if (pathname === '/') return `${SITE} · Your Guardian in the Digital World`
+  const hit = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'))
+  return hit ? `${hit[1]} · ${SITE}` : `Page not found · ${SITE}`
+}
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-2.5 py-2 text-sm transition-colors ${
@@ -26,6 +60,7 @@ const menuItem = ({ isActive }: { isActive: boolean }) =>
 function Dropdown({ id, label, active, children, alignRight = false }: { id: string; label: ReactNode; active: boolean; children: (close: () => void) => ReactNode; alignRight?: boolean }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -37,8 +72,22 @@ function Dropdown({ id, label, active, children, alignRight = false }: { id: str
   }, [open])
 
   return (
-    <div className="relative" ref={ref} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <div
+      className="relative"
+      ref={ref}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          buttonRef.current?.focus()
+        }
+      }}
+      onBlur={(e) => {
+        // Close when keyboard focus moves outside the menu.
+        if (open && !ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
+      }}
+    >
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={id}
@@ -63,6 +112,19 @@ export default function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
+  const mainRef = useRef<HTMLElement>(null)
+  const firstRender = useRef(true)
+
+  // On every page change: set the tab title, and move keyboard and screen-reader focus to the new page.
+  useEffect(() => {
+    document.title = titleFor(pathname)
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    if (!window.location.hash) mainRef.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   async function handleLogout() {
     closeMenu()
@@ -144,7 +206,7 @@ export default function MainLayout() {
         </nav>
 
         {menuOpen && (
-          <div id="mobile-menu" className="max-h-[80vh] overflow-y-auto border-t border-white/10 px-4 pb-4 pt-2 lg:hidden">
+          <div id="mobile-menu" onKeyDown={(e) => e.key === 'Escape' && closeMenu()} className="max-h-[80vh] overflow-y-auto border-t border-white/10 px-4 pb-4 pt-2 lg:hidden">
             <NavLink to="/" end onClick={closeMenu} className={mobileLink}>Home</NavLink>
             <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Tools</p>
             {TOOLS.map((t) => (
@@ -175,19 +237,31 @@ export default function MainLayout() {
           </div>
         )}
       </header>
+      <ServiceBanner />
       <VerifyBanner />
 
-      <main id="main" className="flex-1">
-        <Outlet />
+      <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <ChatBot />
-      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-slate-500">
+      <footer className="border-t border-white/10 px-4 pb-28 pt-8 text-center text-xs text-slate-400 sm:pb-8">
         <p>CyberRakshak AI · Under construction · No tool can detect every scam.</p>
-        <p className="mt-1">In India, if you have been defrauded, call 1930 or visit cybercrime.gov.in.</p>
-        <p className="mt-2"><Link to="/privacy-center" className="underline hover:text-cyan-glow">Privacy Center</Link></p>
+        <p className="mt-1">
+          In India, if you have been defrauded, call <a href="tel:1930" className="underline hover:text-cyan-glow">1930</a> or visit{' '}
+          <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer" className="underline hover:text-cyan-glow">cybercrime.gov.in</a>.
+        </p>
+        <nav aria-label="Legal and help" className="mt-3">
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+            <li><Link to="/privacy" className="underline hover:text-cyan-glow">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="underline hover:text-cyan-glow">Terms of Use</Link></li>
+            <li><Link to="/privacy-center" className="underline hover:text-cyan-glow">Privacy Center</Link></li>
+            <li><Link to="/emergency" className="underline hover:text-cyan-glow">Emergency help</Link></li>
+          </ul>
+        </nav>
       </footer>
     </div>
   )
 }
-

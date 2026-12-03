@@ -1,4 +1,4 @@
-﻿import { Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
 import Home from './pages/Home'
 import Analyze from './pages/Analyze'
@@ -22,6 +22,9 @@ import Security from './pages/Security'
 import Dashboard from './pages/Dashboard'
 import PrivacyCenter from './pages/PrivacyCenter'
 import NotFound from './pages/NotFound'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import Terms from './pages/Terms'
+import ServiceUnavailable from './pages/ServiceUnavailable'
 
 export default function App() {
   return (
@@ -48,15 +51,11 @@ export default function App() {
         <Route path="/security" element={<Security />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/privacy-center" element={<PrivacyCenter />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/unavailable" element={<ServiceUnavailable />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )
 }
-
-
-
-
-
-
-

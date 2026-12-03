@@ -1,6 +1,8 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BackendStatus from '../components/BackendStatus'
+import ExampleAnalysis from '../components/ExampleAnalysis'
+import Faq from '../components/Faq'
 
 const FEATURES = [
   { icon: '🔍', name: 'Scam Detection', text: 'Paste a suspicious SMS, email or WhatsApp message and see the exact words that raise concern.', live: true },
@@ -9,7 +11,7 @@ const FEATURES = [
   { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', live: true },
   { icon: '📱', name: 'QR Safety Checker', text: 'Decode a QR code and examine where it leads before you scan or pay.', live: true },
   { icon: '🚨', name: 'Emergency Response', text: 'Step-by-step help if you think you were scammed, with India helpline 1930.', live: true },
-  { icon: '🧠', name: 'Explainable AI', text: 'Every warning shows its evidence and what could not be verified.', live: true },
+  { icon: '🧠', name: 'Explainable results', text: 'Every warning shows its evidence and what could not be verified.', live: true },
   { icon: '📚', name: 'Cyber Awareness Hub', text: 'Learn how modern scams work so you can spot them early.', live: true },
 ]
 
@@ -55,7 +57,7 @@ export default function Home() {
         <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-electric/20 blur-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-20 text-center">
           <p className="inline-block rounded-full border border-cyan-glow/30 bg-cyan-glow/10 px-3 py-1 text-xs tracking-wide text-cyan-glow">
-            AI-powered protection · Built for India's Gen Z
+            Evidence-based scam checks · Built for India's Gen Z
           </p>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">
             Think before you click.<br />
@@ -125,6 +127,8 @@ export default function Home() {
         </div>
       </section>
 
+      <ExampleAnalysis />
+
       {/* WHO WE PROTECT */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2" aria-labelledby="who">
         <img src="/images/protect.webp" width={1600} height={819} loading="lazy" alt="Two young people using phones under a large protective shield dome over a city" className="glow-card rounded-2xl border border-white/10" />
@@ -155,17 +159,17 @@ export default function Home() {
         <div className="rounded-2xl border border-white/10 bg-navy-900/70 p-8">
           <h2 id="privacy" className="text-2xl font-bold">Our privacy commitments</h2>
           <div className="mt-4 grid gap-4 text-sm text-slate-300 sm:grid-cols-3">
-            <p><strong className="text-white">We don't store what you paste.</strong> Only the result summary is saved.</p>
-            <p><strong className="text-white">Results auto-delete.</strong> Saved summaries are removed after 30 days.</p>
-            <p><strong className="text-white">We never open your links.</strong> We inspect the address text only.</p>
+            <p><strong className="text-white">We don't keep the full message.</strong> Only a short result summary with a few matched phrases is saved, and you can turn saving off.</p>
+            <p><strong className="text-white">Results auto-delete.</strong> After 7, 30 or 90 days (your choice when logged in; 30 days for guests).</p>
+            <p><strong className="text-white">We never open your links.</strong> We inspect the address text only. Google Safe Browsing is used only if you tick the box.</p>
           </div>
+          <p className="mt-5 text-sm text-slate-400">
+            Read the <Link to="/privacy" className="text-cyan-glow underline">Privacy Policy</Link> for the full details.
+          </p>
         </div>
       </section>
+
+      <Faq />
     </>
   )
 }
-
-
-
-
-

@@ -1,4 +1,6 @@
-﻿import type { AnalysisResult, JobExtras, Reputation, UrlExtras } from '../services/api'
+import type { AnalysisResult, JobExtras, Reputation, UrlExtras } from '../services/api'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import ReportActions from './ReportActions'
 
 const LABELS = {
@@ -69,12 +71,18 @@ function ReputationPanel({ rep }: { rep: Reputation }) {
 
 export default function AnalysisReport({ result }: { result: AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> }) {
   const label = LABELS[result.risk_label]
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  // Move focus to the result so keyboard and screen-reader users hear it straight away.
+  useEffect(() => {
+    headingRef.current?.focus()
+  }, [result])
 
   return (
-    <div className="mt-8 space-y-6">
+    <section className="mt-8 space-y-6" aria-label="Analysis result">
       <div className={`rounded-lg border p-5 ${label.style}`}>
-        <p className="text-xs uppercase tracking-wide opacity-80">Overall assessment</p>
-        <h2 className="mt-1 text-2xl font-bold">{label.text}</h2>
+        <p className="text-xs uppercase tracking-wide opacity-80" id="assessment-label">Overall assessment</p>
+        <h2 ref={headingRef} tabIndex={-1} aria-describedby="assessment-label" className="mt-1 scroll-mt-24 text-2xl font-bold focus:outline-none">{label.text}</h2>
         <p className="mt-2 text-sm text-slate-200">{result.summary}</p>
         {result.risk_label === 'no_significant_indicators' && (
           <p className="mt-2 text-sm text-slate-200">
@@ -191,10 +199,14 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
           Rules {result.engine_version} · ML model: {result.ml_model} · {new Date(result.analyzed_at).toLocaleString()}
         </p>
         <p className="mt-2">
-          Privacy: what you submitted is not stored. Only a short result summary is kept, and it is deleted automatically after 30 days.
+          Privacy: the full content you submitted is not stored.{' '}
+          {result.saved
+            ? 'A short summary of this result (including the matched phrases shown above) was saved and will be deleted automatically.'
+            : 'This result was not saved.'}{' '}
+          <Link to="/privacy" className="underline hover:text-cyan-glow">Privacy Policy</Link>
         </p>
       </div>
-    </div>
+    </section>
   )
 }
 

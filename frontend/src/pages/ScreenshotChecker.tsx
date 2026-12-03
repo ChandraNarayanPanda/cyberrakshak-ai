@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { analyzeScreenshot, type AnalysisResult, type ScreenshotExtras } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 import ImageDropzone from '../components/ImageDropzone'
@@ -76,7 +76,7 @@ export default function ScreenshotChecker() {
         </div>
 
         <p className="mt-4 text-xs text-slate-500">
-          Your image is read in memory and is not stored. Card, Aadhaar and PAN numbers, one-time codes and most of each phone number are hidden before the check. We keep only a short result summary, deleted after 30 days. English text only.
+          Your image is read in memory and is not stored. Card, Aadhaar and PAN numbers, one-time codes and most of each phone number are hidden before the check. We keep only a short result summary, deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days). English text only.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">

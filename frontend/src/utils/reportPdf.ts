@@ -1,4 +1,4 @@
-﻿import type { AnalysisResult, DecodedItem, JobExtras, ScreenshotExtras, UrlExtras } from '../services/api'
+import type { AnalysisResult, DecodedItem, JobExtras, ScreenshotExtras, UrlExtras } from '../services/api'
 
 export type ReportData = AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> & Partial<ScreenshotExtras> & { decoded?: DecodedItem[] }
 
@@ -181,7 +181,7 @@ export async function downloadReportPdf(result: ReportData, includeDetails: bool
 
   heading('Limitations and privacy')
   write(result.limitations, 9.5, false, [51, 65, 85], 0, 1.5)
-  write('Privacy: this PDF was created in your browser. The original message, link or image is not stored by CyberRakshak AI. Only a short result summary is kept, and it is deleted automatically after your retention period.', 9.5, false, [51, 65, 85], 0, 1)
+  write('Privacy: this PDF was created in your browser. The full original message or image is not stored by CyberRakshak AI. Only a short result summary (with the matched phrases) is kept, and it is deleted automatically after your retention period.', 9.5, false, [51, 65, 85], 0, 1)
   if (!includeDetails) {
     write('Details you entered or that were read from your image (such as job details, image text or QR contents) were left out of this report.', 9.5, false, [51, 65, 85], 0, 1)
   }

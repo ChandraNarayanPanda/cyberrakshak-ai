@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -43,6 +43,11 @@ export default function Register() {
           <input id="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-md border border-slate-700 bg-navy-950 p-2.5 focus:border-cyan-400 focus:outline-none" />
         </div>
         {error && <p role="alert" className="rounded-md border border-red-500 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+        <p className="text-xs text-slate-400">
+          By creating an account you agree to the <Link to="/terms" className="text-cyan-glow underline">Terms of Use</Link> and
+          confirm you have read the <Link to="/privacy" className="text-cyan-glow underline">Privacy Policy</Link>.
+          If you are under 18, please ask a parent or guardian first.
+        </p>
         <button type="submit" disabled={loading} className="w-full rounded-md bg-electric py-2.5 font-medium hover:bg-blue-500 disabled:opacity-50">
           {loading ? 'Creating…' : 'Create account'}
         </button>

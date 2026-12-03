@@ -89,10 +89,12 @@ function frontendLint() {
 
 function npmAudit(dir, label) {
   if (noAudit) return { status: 'SKIP', detail: '--no-audit was given' };
-  const r = npm(['audit', '--omit=dev', '--json'], dir);
+  // All packages, including developer tools: a critical bug in a dev tool still runs on your computer.
+  const r = npm(['audit', '--json'], dir);
   let data;
   try {
-    data = JSON.parse(r.out.slice(r.out.indexOf('{')));
+    const text = r.out.replace(/^\uFEFF/, '');
+    data = JSON.parse(text.slice(text.indexOf('{')));
   } catch {
     return { status: 'SKIP', detail: `could not read npm audit output for ${label} (offline?)`, seconds: r.seconds };
   }
@@ -100,7 +102,7 @@ function npmAudit(dir, label) {
   const v = (data.metadata && data.metadata.vulnerabilities) || {};
   const high = (v.high || 0) + (v.critical || 0);
   const total = v.total || 0;
-  const detail = `${total} known vulnerabilities in production packages (high/critical: ${high})`;
+  const detail = `${total} known vulnerabilities in all packages (high/critical: ${high})`;
   if (high > 0) return { status: 'FAIL', detail: `${detail}. Run "npm audit" in ${label} to see them. Do not use --force.`, seconds: r.seconds };
   if (total > 0) return { status: 'WARN', detail, seconds: r.seconds };
   return { status: 'PASS', detail, seconds: r.seconds };
