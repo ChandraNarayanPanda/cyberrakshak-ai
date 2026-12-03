@@ -24,7 +24,15 @@ private shared key (`AI_INTERNAL_KEY`, sent in the `X-Internal-Key` header).
 
 ## Setup on Windows (PowerShell)
 
-Needs: Node.js 22 or newer, Python 3.13, Git, a MongoDB Atlas free cluster.
+Needs: Node.js 22 or newer, Python 3.13, Git, Docker Desktop (for the local database). MongoDB Atlas is only needed for production.
+
+### Database for development (local MongoDB in Docker)
+
+```powershell
+docker run -d --name cyberrakshak-mongo -p 127.0.0.1:27017:27017 -v cyberrakshak-mongo-data:/data/db --restart unless-stopped mongo:8
+```
+
+In `backend/.env` set `MONGODB_URI=mongodb://127.0.0.1:27017/cyberrakshak`. It only listens on this computer, so no IP rules and no password are needed. The data stays in the Docker volume `cyberrakshak-mongo-data` across restarts. `scripts/start-all.ps1` starts it automatically.
 
 ```powershell
 cd C:\CyberRakshak\backend;   npm install
@@ -53,7 +61,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 | File | Variable | Required | Meaning |
 |---|---|---|---|
-| backend/.env | `MONGODB_URI` | yes | Atlas connection string, database `cyberrakshak` |
+| backend/.env | `MONGODB_URI` | yes | Development: `mongodb://127.0.0.1:27017/cyberrakshak` (local Docker). Production: Atlas connection string of a readWrite-only user. Database `cyberrakshak` |
 | backend/.env | `JWT_SECRET` | yes | 32+ random characters, signs the login cookie |
 | backend/.env | `COMMUNITY_HASH_KEY` | yes | 32+ random characters, hashes phone/UPI/email in community reports |
 | backend/.env | `AI_INTERNAL_KEY` | yes (prod) | Shared key, **same value** as in ai-service/.env |
@@ -79,7 +87,9 @@ cd C:\CyberRakshak\frontend;   npm run dev
 
 Then open http://localhost:5173.
 
-If the backend says **"MongoDB connection failed"**, open MongoDB Atlas → Network Access and add your current IP address.
+If the backend says **"MongoDB connection failed"**:
+- Local database: start Docker Desktop, then `docker start cyberrakshak-mongo`.
+- Atlas: open MongoDB Atlas → Network Access and add your current IP address.
 
 Make an admin (command line only): `node backend/scripts/make-admin.js you@example.com`
 

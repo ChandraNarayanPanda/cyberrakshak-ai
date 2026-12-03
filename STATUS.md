@@ -67,6 +67,7 @@ Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automat
 - **Rotate the MongoDB Atlas password.** An old version of `backend/.env.example` contained the real database password. It is still in old Git commits (never pushed, no remote).
 - **Create a production database user** with only `readWrite` on `cyberrakshak`. Today's user has `atlasAdmin` (`check-db.js` reports FAIL).
 - Real email sending (SMTP provider with a verified sender domain). Required in production.
+- Development now uses a local MongoDB in Docker (`cyberrakshak-mongo`), because Atlas kept blocking this computer's changing IP. Atlas is still the plan for production.
 - Decisions: AI service host (Render or Fly.io, needs 1 GB RAM) and email provider.
 - Fill in `frontend/vercel.json` with the real backend address.
 - Google Safe Browsing key (optional, non-commercial only).
