@@ -29,6 +29,13 @@ app.include_router(image_router)
 
 startup_warning()
 
+if is_production():
+    import threading  # noqa: E402
+
+    from app.services.ocr_engine import warm_up  # noqa: E402
+
+    threading.Thread(target=warm_up, name="ocr-warm-up", daemon=True).start()
+
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation_error(request: Request, exc: RequestValidationError):

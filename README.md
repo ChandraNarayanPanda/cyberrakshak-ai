@@ -31,7 +31,8 @@ cd C:\CyberRakshak\backend;   npm install
 cd C:\CyberRakshak\frontend;  npm install
 cd C:\CyberRakshak\ai-service
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps --require-hashes -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # tests and audits
 ```
 
 Copy each example file and fill in your own values. Never commit the real `.env` files.
@@ -58,7 +59,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | backend/.env | `AI_INTERNAL_KEY` | yes (prod) | Shared key, **same value** as in ai-service/.env |
 | backend/.env | `AI_SERVICE_URL` | no | Default `http://localhost:8000` |
 | backend/.env | `CLIENT_ORIGIN` | no | Default `http://localhost:5173`. Exact site address, used by CORS and the CSRF check |
-| backend/.env | `NODE_ENV` | no | `development` or `production` |
+| backend/.env | `NODE_ENV` | no | `development` or `production`. In production the server refuses to start with missing or weak settings |
+| backend/.env | `TRUST_PROXY` | no | Number of proxies in front of the backend (default 1 in production). See docs/deployment.md |
 | backend/.env | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | no (dev) | Real email. Empty in development: emails are printed in the backend terminal |
 | ai-service/.env | `AI_INTERNAL_KEY` | yes (prod) | Same value as in backend/.env |
 | ai-service/.env | `APP_ENV` | no | `production` turns off `/docs` and refuses all requests without a key |
@@ -71,7 +73,7 @@ Open three PowerShell windows:
 
 ```powershell
 cd C:\CyberRakshak\ai-service; .\.venv\Scripts\Activate.ps1; uvicorn app.main:app --port 8000
-cd C:\CyberRakshak\backend;    npm run dev
+cd C:\CyberRakshak\backend;    npm run dev        # restarts by itself when you save a file (node --watch)
 cd C:\CyberRakshak\frontend;   npm run dev
 ```
 
@@ -129,4 +131,9 @@ After changing the rules, also run `.\.venv\Scripts\python.exe -m tools.make_exa
 
 ## Deploy
 
-Not deployed yet. See [docs/deployment.md](docs/deployment.md) (Step 28).
+Not deployed yet. Everything is prepared; see [docs/deployment.md](docs/deployment.md) for click-by-click steps (Vercel, Render or Fly.io, MongoDB Atlas, email).
+
+- `frontend/vercel.json`: SPA fallback, `/api` rewrite to the backend, security headers.
+- `ai-service/Dockerfile`: production image (non-root, health check, pinned and hashed packages).
+- `.github/workflows/check.yml`: runs `check-all` and builds the image on every push.
+- `node backend/scripts/check-db.js`: read-only check of indexes, auto-delete (TTL) and database user rights.

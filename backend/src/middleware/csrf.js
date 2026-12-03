@@ -1,4 +1,4 @@
-﻿const { COOKIE } = require('./auth');
+const { COOKIE } = require('./auth');
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -30,4 +30,4 @@ function csrfOriginCheck(req, res, next) {
   return res.status(403).json({ error: 'This request was blocked for your safety (it did not come from our website).' });
 }
 
-module.exports = { csrfOriginCheck };
+module.exports = { csrfOriginCheck, allowedOrigins };

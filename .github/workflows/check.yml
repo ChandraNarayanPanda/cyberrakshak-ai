@@ -1,0 +1,56 @@
+# Runs every check on every push and pull request:
+# secret scan, backend tests, AI service tests, untrusted-input tests, evaluation check,
+# frontend build, lint, npm audit and pip-audit.
+name: check-all
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install backend packages
+        run: npm ci
+        working-directory: backend
+
+      - name: Install frontend packages
+        run: npm ci
+        working-directory: frontend
+
+      - name: Create the AI service virtual environment
+        working-directory: ai-service
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install --no-deps --require-hashes -r requirements.txt
+          .venv/bin/python -m pip install -r requirements-dev.txt
+
+      - name: Run all checks
+        run: node scripts/check-all.js
+
+      - name: Build the AI service Docker image
+        run: docker build -t cyberrakshak-ai:ci ./ai-service

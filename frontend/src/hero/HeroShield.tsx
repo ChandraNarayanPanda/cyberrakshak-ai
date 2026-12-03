@@ -20,7 +20,9 @@ const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 
 export default function HeroShield() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [mode, setMode] = useState<Mode>('loading')
+  // Checked once: WebGL support does not change while the page is open.
+  const [webgl] = useState(hasWebGL2)
+  const [mode, setMode] = useState<Mode>(() => (webgl ? 'loading' : 'fallback'))
   const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED_QUERY).matches)
 
   useEffect(() => {
@@ -35,10 +37,7 @@ export default function HeroShield() {
     let cancelled = false
     let handle: { dispose: () => void } | null = null
 
-    if (!hasWebGL2()) {
-      setMode('fallback')
-      return
-    }
+    if (!webgl) return
 
     const begin = async () => {
       try {
@@ -65,7 +64,7 @@ export default function HeroShield() {
       window.clearTimeout(idle as number)
       handle?.dispose()
     }
-  }, [reduced])
+  }, [reduced, webgl])
 
   return (
     <section

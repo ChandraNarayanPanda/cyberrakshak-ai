@@ -31,13 +31,16 @@ This page lists what we protect against, how, and what is **not** done yet. It i
 | Naming people in public | Phones, UPI IDs and emails stored only as keyed HMAC hashes + masked form; only approved link reports are public; moderation; disputes | `communityController.js` | utilities: yes. Routes: **no** (need a database) |
 | Admin abuse | Admins only from the command line; audit log of moderator actions | `scripts/make-admin.js`, `AuditLog` | **no** (needs a database) |
 | Error pages leaking details | Safe error handler returns a generic message + request ID | `middleware/errorHandler.js` | yes |
-| Vulnerable packages | `npm audit` (all packages) in `check-all`; `pip-audit` if installed | `scripts/check-all.js` | npm: yes. pip-audit: **not installed** |
+| Vulnerable packages | `npm audit` (all packages) and `pip-audit` (production lock file + installed packages) in `check-all`, also in GitHub Actions; Python packages pinned with hashes | `scripts/check-all.js`, `ai-service/requirements.txt` | yes (0 known vulnerabilities on 2026-12-03) |
+| Unsafe production configuration | Server refuses to start if a required secret is missing, short, a placeholder or reused, or if `CLIENT_ORIGIN` is not an exact https origin | `backend/src/config/env.js` | yes |
+| Container break-out impact | AI service image runs as a non-root user with read-only code; base image pinned by digest; only `app/` copied in | `ai-service/Dockerfile` | yes (built and run) |
+| Clickjacking, sniffing, mixed content on the website | `vercel.json`: X-Frame-Options DENY, nosniff, HSTS, Referrer-Policy, Permissions-Policy, COOP, CSP (report-only first) | `frontend/vercel.json` | yes (local Vercel stand-in; 0 CSP violations) |
 
 ## Known gaps (not fixed yet)
 
 1. **Old database password in Git history.** `backend/.env.example` once held the real Atlas password (commits `e31a8ae`, `ff11169`). The repository has never been pushed. **Rotate the password** before pushing anywhere.
-2. **No `trust proxy` setting yet.** Behind a hosting proxy, rate limits may see every user as one IP. Planned for Step 28.
-3. **No security headers on the website itself** (CSP, frame blocking). Helmet protects only API responses. Planned for Step 28 (CSP report-only first).
+2. **Client IP behind two proxies is not verified.** `trust proxy` is set (default 1 hop in production, configurable with `TRUST_PROXY`, never `true`). Whether 1 or 2 is right for Vercel + Render must be checked on the real hosts (Step 29). See docs/deployment.md.
+3. **The website's CSP is report-only.** All other security headers are enforced. Switch the CSP to enforcing after a week without reports.
 4. **Rate limits live in memory.** They reset on restart and are not shared between several server copies.
 5. **No automated tests for routes that need the database:** register, login, lockout, reset, sign-out-everywhere, community, admin, account deletion.
 6. **Registration reveals whether an email is already registered** (409). Login and forgot-password do not.
@@ -47,9 +50,9 @@ This page lists what we protect against, how, and what is **not** done yet. It i
 10. **No backups** on the MongoDB Atlas free tier.
 11. **Audit log and community reports have no automatic deletion.**
 12. **The AI service is open in development if no key is set** (it prints a warning). Production refuses to run without one.
-13. **Python packages are not pinned** to exact versions, and `pip-audit` is not installed.
-14. **Backend dev tool `nodemon`** brings 2 moderate `minimatch` advisories. Fixing needs `--force`, which we do not use. It is not part of production.
-15. **Frontend lint does not run** (typescript-eslint does not support TypeScript 7 yet).
+13. **The production database user has too many rights today** (`atlasAdmin`). A `readWrite`-only user on `cyberrakshak` must be created before launch (`node backend/scripts/check-db.js` checks this).
+14. **Atlas must allow `0.0.0.0/0`** on free Render plans (no fixed outgoing IP). The least-privilege user and a strong password are the protection.
+15. **Free hosting sleeps.** The first check after a quiet period can take about a minute (the site says checks are unavailable meanwhile, never "safe").
 16. **Hindi or Odia written in English letters** is checked with English rules and may get a calm label.
 
 ## Reporting a security problem

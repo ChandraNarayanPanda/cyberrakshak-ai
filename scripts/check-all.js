@@ -60,8 +60,9 @@ function secretScan() {
 
 function backendTests() {
   const r = npm(['test'], BACKEND);
-  const pass = (r.out.match(/ℹ pass (\d+)/) || [])[1];
-  const fail = (r.out.match(/ℹ fail (\d+)/) || [])[1];
+  // "ℹ pass 12" (spec reporter) or "# pass 12" (TAP reporter, used by some Node versions in CI).
+  const pass = (r.out.match(/(?:ℹ|#) pass (\d+)/) || [])[1];
+  const fail = (r.out.match(/(?:ℹ|#) fail (\d+)/) || [])[1];
   const summary = pass !== undefined ? `${pass} passed, ${fail} failed` : 'no summary found';
   return { status: r.code === 0 ? 'PASS' : 'FAIL', detail: r.code === 0 ? summary : `${summary}\n${lastLines(r.out, 30)}`, seconds: r.seconds };
 }
@@ -132,12 +133,16 @@ function pipAudit(python) {
   if (!python) return { status: 'SKIP', detail: 'Python not found' };
   const probe = run(python, ['-m', 'pip_audit', '--version'], AI);
   if (probe.code !== 0) {
-    return { status: 'SKIP', detail: 'pip-audit is not installed. Install it with: ai-service\\.venv\\Scripts\\python.exe -m pip install pip-audit' };
+    return { status: 'SKIP', detail: 'pip-audit is not installed. Install it with: ai-service\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt' };
   }
-  const r = run(python, ['-m', 'pip_audit', '--progress-spinner', 'off'], AI);
-  if (r.code === 0) return { status: 'PASS', detail: 'no known vulnerabilities in installed Python packages', seconds: r.seconds };
-  if (/ConnectionError|Max retries|Failed to resolve|getaddrinfo/i.test(r.out)) return { status: 'SKIP', detail: 'pip-audit needs internet', seconds: r.seconds };
-  return { status: 'FAIL', detail: lastLines(r.out, 20), seconds: r.seconds };
+  // 1) the production lock file (what the Docker image installs), 2) everything installed locally.
+  const lock = run(python, ['-m', 'pip_audit', '-r', 'requirements.txt', '--no-deps', '--disable-pip', '--progress-spinner', 'off'], AI);
+  const local = run(python, ['-m', 'pip_audit', '--progress-spinner', 'off'], AI);
+  const offline = (x) => /ConnectionError|Max retries|Failed to resolve|getaddrinfo/i.test(x.out);
+  if (offline(lock) || offline(local)) return { status: 'SKIP', detail: 'pip-audit needs internet', seconds: lock.seconds };
+  if (lock.code !== 0) return { status: 'FAIL', detail: `production lock file (requirements.txt):\n${lastLines(lock.out, 20)}`, seconds: lock.seconds };
+  if (local.code !== 0) return { status: 'FAIL', detail: `installed packages (.venv):\n${lastLines(local.out, 20)}`, seconds: local.seconds };
+  return { status: 'PASS', detail: 'no known vulnerabilities in the production lock file or the installed packages', seconds: (Number(lock.seconds) + Number(local.seconds)).toFixed(1) };
 }
 
 // ---------- main ----------

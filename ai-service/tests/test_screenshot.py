@@ -83,3 +83,13 @@ def test_api_endpoint():
 def test_api_rejects_bad_file():
     r = client.post("/api/v1/analyze/image", files={"image": ("s.png", b"nope", "image/png")})
     assert r.status_code == 415
+
+
+def test_ocr_warm_up_loads_the_engine_once():
+    from app.services import ocr_engine
+
+    ocr_engine.warm_up()
+    first = ocr_engine._engine
+    assert first is not None
+    ocr_engine.warm_up()
+    assert ocr_engine._engine is first

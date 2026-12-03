@@ -526,8 +526,8 @@ export function startShieldScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   const size = new Float32Array(particleCount)
   for (let i = 0; i < particleCount; i++) {
     const roll = Math.random()
-    let x = 0
-    let y = 0
+    let x: number
+    let y: number
     let z = (Math.random() - 0.5) * 0.16
     if (roll < 0.45) {
       const k = Math.floor(Math.random() * 6)
@@ -659,8 +659,8 @@ export function startShieldScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     const dist = 7 + Math.random() * 2
     th.start.set(Math.cos(ang) * dist, 0.9 + Math.sin(ang) * dist * 0.55, -1 + Math.random() * 3)
     // land somewhere on the front face of the shield
-    let lx = 0
-    let ly = 0
+    let lx: number
+    let ly: number
     do {
       lx = (Math.random() - 0.5) * 2 * R
       ly = (Math.random() - 0.5) * 2 * R

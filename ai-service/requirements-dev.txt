@@ -1,0 +1,6 @@
+# Tools for tests and audits only. Not installed in the production image.
+# Install the runtime first (exact, hashed):  pip install --no-deps --require-hashes -r requirements.txt
+# then:                                       pip install -r requirements-dev.txt
+pytest==9.2.0
+qrcode==8.2
+pip-audit==2.10.1

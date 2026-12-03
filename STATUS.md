@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-03 (after Step 27). Honest list. "Tested" means an automated test or a manual run was done.
+Last updated: 2026-12-03 (after Step 28). Honest list. "Tested" means an automated test or a manual run was done.
 
 ## Implemented
 
@@ -30,30 +30,48 @@ Last updated: 2026-12-03 (after Step 27). Honest list. "Tested" means an automat
   AI service validation errors no longer crash on broken Unicode or echo the input.
   Docs: README, `docs/architecture.md`, `docs/api.md`, `docs/security.md`, `docs/privacy.md`, `docs/model-evaluation.md`, `docs/deployment.md` (plan only).
 - 3D hero (Three.js, lazy-loaded): particle-assembled shield, threats with glitch/chromatic shader, ripples, green bursts, bloom, mouse tilt; SVG fallback without WebGL; still frame with reduced motion; pauses off-screen. Tested: 29 checks in headless Edge (software WebGL).
+- Step 28 (deployment preparation, all tested locally):
+  backend refuses to start in production with missing/weak/placeholder/reused secrets, a non-https or non-exact `CLIENT_ORIGIN`, or no email settings
+  (`backend/src/config/env.js`, 16 tests); `trust proxy` (default 1 hop, `TRUST_PROXY`, never `true`); CORS and the CSRF check share one exact origin list;
+  Secure + HttpOnly + SameSite=Lax cookie in production (tested).
+  Frontend: relative `/api` in production builds; `frontend/vercel.json` (SPA fallback, `/api` rewrite, security headers, CSP report-only).
+  Tested with a local Vercel stand-in + real backend + AI service: 22 checks, 0 CSP violations on 15 pages, 3D hero and PDF.
+  AI service: `Dockerfile` (python:3.13-slim pinned by digest, non-root, read-only code, health check, `$PORT`, docs off, key required)
+  + `.dockerignore`; `requirements.in` → hashed `requirements.txt` (36 packages); `requirements-dev.txt`; OCR models load at startup.
+  Tested in Docker with 1 GB RAM / 1 CPU: healthy, 401 without key, 503 with no key configured, text/QR/OCR work, peak 535 MiB, no OOM.
+  `backend/scripts/check-db.js` (read-only): database name, TTL and unique indexes all present; flags too-powerful database users.
+  `.github/workflows/check.yml`: check-all + Docker build on every push. The same steps passed in a clean Linux container.
+  `docs/deployment.md`: click-by-click guide.
+- Fixed while preparing CI: TypeScript 7 → 6.0.3 (typescript-eslint supports up to 6.0, and `npm ci` failed on Linux),
+  so **lint runs again** and its 11 findings were fixed (state set inside effects, unused assignments);
+  `nodemon` replaced by Node's built-in `node --watch` (removes the 2 moderate advisories);
+  `pip-audit` installed: **0 known vulnerabilities** in npm (backend, frontend) and Python (lock file + venv; `opentelemetry-api` updated).
 
 ## Partial
 
 - **Rule engine quality (synthetic data, NOT real-world accuracy):** warns on 68% of scams, wrongly warns on 17% of honest messages.
   Impersonation scams: only 25% get a warning. Honest recruiters using Gmail: 4 of 4 get "caution". Not tuned yet, on purpose.
-- Backend tests (43) cover health, headers, CSRF, error handling, the AI client, analysis validation and utilities. **Routes that need the database (register, login, community, admin) have no automated tests yet.**
-- Frontend lint does not run: `typescript-eslint` does not support TypeScript 7 yet.
-- Backend dev tool `nodemon` pulls in `minimatch` with 2 **moderate** advisories. The only fix is `npm audit fix --force` (not allowed), so it is documented here. It does not run in production.
+- Backend tests (59) cover health, headers, CSRF, error handling, the AI client, analysis validation and utilities. **Routes that need the database (register, login, community, admin) have no automated tests yet.**
 - Legal pages are drafts with placeholders (operator name, contact, grievance contact, hosting, email provider, database region). They need a qualified review.
 - Not tested in a browser: the error-boundary crash screen, and the "analysis service down but backend up" banner (backend side is unit-tested). Not tested with a real screen reader.
 - Deleting an account now also deletes its email-link tokens. NOT TESTED (needs a database).
 - No Open Graph image yet.
 - Hero shows the name **CyberRakshyak** and tagline "Your Shield Against Spam & Fraud" (owner's choice). The rest of the site still says **CyberRakshak AI**. Rename everywhere only if the owner asks.
 - 3D hero bundle: about 600 KB uncompressed / 151 KB gzipped (three.js's renderer alone is about 600 KB uncompressed). Loaded only after the page shows. Not tested on a real phone GPU.
-- `pip-audit` is not installed, so Python packages are not audited yet.
-- Python `requirements.txt` is not pinned to exact versions (planned in Step 28).
+- Screenshot OCR takes about 21 seconds per image on 1 CPU in Docker (measured). Other checks take under a second.
+- `TRUST_PROXY` (1 or 2) must be chosen on the real hosts. NOT TESTED.
+- CSP is report-only until it has run live without reports.
 
 ## Waiting for credentials or your action
 
 - **Rotate the MongoDB Atlas password.** An old version of `backend/.env.example` contained the real database password. It is still in old Git commits (never pushed, no remote).
-- Real email sending (SMTP provider with a verified sender).
+- **Create a production database user** with only `readWrite` on `cyberrakshak`. Today's user has `atlasAdmin` (`check-db.js` reports FAIL).
+- Real email sending (SMTP provider with a verified sender domain). Required in production.
+- Decisions: AI service host (Render or Fly.io, needs 1 GB RAM) and email provider.
+- Fill in `frontend/vercel.json` with the real backend address.
 - Google Safe Browsing key (optional, non-commercial only).
 
 ## Not built yet
 
-- Step 28: deployment preparation (trust proxy, production env checks, vercel.json, Dockerfile, GitHub Actions, pinned requirements). Step 29: go live.
+- Step 29: go live (deploy AI service, backend, frontend; `scripts/smoke-test.js`; final checklist).
 - Machine-learning model, browser extension, audio analyzer, Hindi/Odia support.

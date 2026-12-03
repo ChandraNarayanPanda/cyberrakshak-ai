@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import FilePreview from '../components/FilePreview'
 import { analyzeQr, type AnalysisResult, type DecodedItem } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 import { Link } from 'react-router-dom'
@@ -26,23 +27,12 @@ const SAMPLES = [
 
 export default function QrChecker() {
   const [file, setFile] = useState<File | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
   const [receive, setReceive] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<(AnalysisResult & { decoded: DecodedItem[] }) | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (!file) {
-      setPreview(null)
-      return
-    }
-    const url = URL.createObjectURL(file)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
 
   function accept(f: File | null) {
     setResult(null)
@@ -143,8 +133,8 @@ export default function QrChecker() {
           {file && <p className="mt-3 text-sm text-cyan-glow">Selected: {file.name}</p>}
         </div>
 
-        {preview && (
-          <img src={preview} alt="Preview of the image you selected" className="mx-auto mt-4 max-h-60 rounded-lg border border-white/10 object-contain" />
+        {file && (
+          <FilePreview file={file} alt="Preview of the image you selected" className="mx-auto mt-4 max-h-60 rounded-lg border border-white/10 object-contain" />
         )}
 
         <div className="mt-5">

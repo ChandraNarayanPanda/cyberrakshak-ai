@@ -46,29 +46,41 @@ export default function Admin() {
   const [items, setItems] = useState<AdminItem[]>([])
   const [audit, setAudit] = useState<AuditRow[]>([])
   const [notes, setNotes] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(false)
+  // Starts true: the first section loads as soon as an administrator opens the page.
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
   const isAdmin = !!user && user.role === 'admin'
 
-  const load = useCallback(async (which: Tab) => {
-    setLoading(true)
-    setError(null)
-    try {
-      if (which === 'overview') setStats(await adminStats())
-      else if (which === 'audit') setAudit((await adminAudit()).items)
-      else setItems((await adminQueue(which)).items)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load this section.')
-    } finally {
-      setLoading(false)
-    }
+  // State changes only when the request finishes. Callers that start a new load
+  // (switching tabs, after a moderation action) set "loading" themselves.
+  const load = useCallback((which: Tab): Promise<void> => {
+    const request =
+      which === 'overview'
+        ? adminStats().then(setStats)
+        : which === 'audit'
+          ? adminAudit().then((r) => setAudit(r.items))
+          : adminQueue(which).then((r) => setItems(r.items))
+    return request
+      .then(
+        () => setError(null),
+        (err: unknown) => setError(err instanceof Error ? err.message : 'Could not load this section.'),
+      )
+      .finally(() => setLoading(false))
   }, [])
 
   useEffect(() => {
     if (isAdmin) void load(tab)
   }, [isAdmin, tab, load])
+
+  function openTab(next: Tab) {
+    if (next === tab) return
+    setLoading(true)
+    setError(null)
+    setMessage(null)
+    setTab(next)
+  }
 
   if (authLoading) return <section className="mx-auto max-w-5xl px-6 py-10 text-slate-400">Loading…</section>
   if (!isAdmin) {
@@ -87,6 +99,7 @@ export default function Admin() {
       await adminModerate(id, action, notes[id] ?? '')
       setMessage('Done. The action was recorded in the audit log.')
       setNotes((n) => ({ ...n, [id]: '' }))
+      setLoading(true)
       await load(tab)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not complete that action.')
@@ -102,7 +115,7 @@ export default function Admin() {
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Admin sections">
         {TABS.map((t) => (
-          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setMessage(null) }} className={`rounded-md px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-electric text-white' : 'border border-slate-700 text-slate-300 hover:text-white'}`}>
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => openTab(t.id)} className={`rounded-md px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-electric text-white' : 'border border-slate-700 text-slate-300 hover:text-white'}`}>
             {t.label}
           </button>
         ))}

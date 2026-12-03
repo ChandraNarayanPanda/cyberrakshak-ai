@@ -1,4 +1,4 @@
-﻿import threading
+import threading
 from dataclasses import dataclass
 
 import cv2
@@ -28,6 +28,16 @@ def _get_engine():
             raise OcrUnavailable("The text-reading engine is not installed on the server.") from err
         _engine = RapidOCR()
     return _engine
+
+
+def warm_up() -> None:
+    """Load the OCR models ahead of time (in a background thread at startup), so the
+    first screenshot check does not also pay the model-loading time."""
+    try:
+        with _lock:
+            _get_engine()
+    except OcrUnavailable:
+        pass
 
 
 def _prepare(rgb: np.ndarray) -> np.ndarray:

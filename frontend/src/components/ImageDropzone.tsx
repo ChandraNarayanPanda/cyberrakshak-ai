@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import FilePreview from './FilePreview'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp']
@@ -11,18 +12,7 @@ type Props = {
 }
 
 export default function ImageDropzone({ id, file, onFile, onError }: Props) {
-  const [preview, setPreview] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-
-  useEffect(() => {
-    if (!file) {
-      setPreview(null)
-      return
-    }
-    const url = URL.createObjectURL(file)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
 
   function accept(f: File | null) {
     onError(null)
@@ -83,8 +73,8 @@ export default function ImageDropzone({ id, file, onFile, onError }: Props) {
         <p className="mt-1 text-xs text-slate-500">PNG, JPEG or WEBP, up to 5 MB</p>
         {file && <p className="mt-3 text-sm text-cyan-glow">Selected: {file.name}</p>}
       </div>
-      {preview && (
-        <img src={preview} alt="Preview of the image you selected" className="mx-auto mt-4 max-h-72 rounded-lg border border-white/10 object-contain" />
+      {file && (
+        <FilePreview file={file} alt="Preview of the image you selected" className="mx-auto mt-4 max-h-72 rounded-lg border border-white/10 object-contain" />
       )}
     </div>
   )

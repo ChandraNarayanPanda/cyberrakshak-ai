@@ -1,4 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
+// Production: same-origin "/api/..." (vercel.json forwards it to the backend), so the
+// login cookie is first-party and the CSRF Origin check sees our own site.
+// Development: the backend on port 5000, unless VITE_API_URL says otherwise.
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:5000')
 
 export type HealthResponse = {
   status: string

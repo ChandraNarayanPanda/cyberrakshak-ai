@@ -24,21 +24,26 @@ export function ServiceStatusProvider({ children }: { children: ReactNode }) {
   const [lastChecked, setLastChecked] = useState<Date | null>(null)
   const busy = useRef(false)
 
-  const recheck = useCallback(async () => {
-    if (busy.current) return
+  // State changes only when the health request finishes (in the callbacks below).
+  const recheck = useCallback((): Promise<void> => {
+    if (busy.current) return Promise.resolve()
     busy.current = true
-    try {
-      const h = await getHealth()
-      setDatabase(h.database)
-      // Older backends do not send "analysis"; only an explicit "unavailable" counts as degraded.
-      setState(h.analysis === 'unavailable' ? 'degraded' : 'ok')
-    } catch {
-      setDatabase(null)
-      setState('down')
-    } finally {
-      setLastChecked(new Date())
-      busy.current = false
-    }
+    return getHealth()
+      .then(
+        (h) => {
+          setDatabase(h.database)
+          // Older backends do not send "analysis"; only an explicit "unavailable" counts as degraded.
+          setState(h.analysis === 'unavailable' ? 'degraded' : 'ok')
+        },
+        () => {
+          setDatabase(null)
+          setState('down')
+        },
+      )
+      .finally(() => {
+        setLastChecked(new Date())
+        busy.current = false
+      })
   }, [])
 
   useEffect(() => {
@@ -62,7 +67,6 @@ export function ServiceStatusProvider({ children }: { children: ReactNode }) {
   )
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useServiceStatus(): ServiceStatus {
   const ctx = useContext(ServiceStatusContext)
   if (!ctx) throw new Error('useServiceStatus must be used inside ServiceStatusProvider')

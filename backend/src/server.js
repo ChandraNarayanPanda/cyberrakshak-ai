@@ -1,21 +1,15 @@
 ﻿require('dotenv').config();
 
 const logger = require('./utils/logger');
+const { validateEnv } = require('./config/env');
 
-const isProd = process.env.NODE_ENV === 'production';
-
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  logger.error('config_error', { message: 'JWT_SECRET is missing or shorter than 32 characters in backend/.env' });
+// Stop at once if the configuration is unsafe. Messages name variables, never values.
+const { errors, warnings } = validateEnv(process.env);
+for (const message of warnings) logger.warn('config_warning', { message });
+if (errors.length) {
+  for (const message of errors) logger.error('config_error', { message });
+  logger.error('startup_aborted', { message: `${errors.length} configuration problem(s). Fix them in backend/.env or the hosting dashboard.` });
   process.exit(1);
-}
-
-const aiKey = (process.env.AI_INTERNAL_KEY || '').trim();
-if (aiKey.length < 32) {
-  if (isProd) {
-    logger.error('config_error', { message: 'AI_INTERNAL_KEY is missing or shorter than 32 characters. It must match ai-service/.env.' });
-    process.exit(1);
-  }
-  logger.warn('config_warning', { message: 'AI_INTERNAL_KEY is not set (development). Set the same value in backend/.env and ai-service/.env.' });
 }
 
 const app = require('./app');
@@ -26,7 +20,7 @@ const PORT = process.env.PORT || 5000;
 async function start() {
   await connectDB();
   app.listen(PORT, () => {
-    logger.info('server_started', { port: Number(PORT), url: `http://localhost:${PORT}` });
+    logger.info('server_started', { port: Number(PORT), url: `http://localhost:${PORT}`, mode: process.env.NODE_ENV || 'development' });
   });
 }
 
