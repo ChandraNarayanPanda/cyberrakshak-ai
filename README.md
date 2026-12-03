@@ -151,3 +151,5 @@ Follow [docs/deployment.md](docs/deployment.md): GitHub → Atlas → Render (on
 - `ai-service/Dockerfile`: production image (non-root, health check, pinned and hashed packages).
 - `.github/workflows/check.yml`: runs `check-all` and builds the image on every push.
 - `node backend/scripts/check-db.js`: read-only check of indexes, auto-delete (TTL) and database user rights.
+#   c y b e r r a k s h a k - a i  
+ 
