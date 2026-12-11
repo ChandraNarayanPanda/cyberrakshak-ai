@@ -8,10 +8,9 @@ process.env.AI_INTERNAL_KEY = 'test-internal-key-'.padEnd(48, 'z');
 process.env.AI_SERVICE_URL = 'http://127.0.0.1:9';
 
 const http = require('http');
-const mongoose = require('mongoose');
 
-// Without a database, fail fast instead of waiting 10 seconds.
-mongoose.set('bufferCommands', false);
+// No DATABASE_URL: every database call fails at once, as if the database were down.
+delete process.env.DATABASE_URL;
 
 const app = require('../src/app');
 

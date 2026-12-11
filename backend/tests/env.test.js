@@ -11,7 +11,8 @@ const GOOD_PROD = {
   JWT_SECRET: k('a'),
   COMMUNITY_HASH_KEY: k('b'),
   AI_INTERNAL_KEY: k('c'),
-  MONGODB_URI: 'mongodb+srv://test-user:test-password@cluster0.abcde.mongodb.net/cyberrakshak',
+  DATABASE_URL: 'postgresql://postgres.abcdefgh:test-password@aws-0-ap-south-1.pooler.supabase.com:5432/postgres',
+  DATABASE_CA_CERT: '-----BEGIN CERTIFICATE-----\\nMIIB\\n-----END CERTIFICATE-----',
   CLIENT_ORIGIN: 'https://cyberrakshak.vercel.app',
   AI_SERVICE_URL: 'https://cyberrakshak-ai.onrender.com',
   SMTP_HOST: 'smtp.provider.test',
@@ -26,7 +27,7 @@ test('a complete production configuration passes', () => {
   assert.deepEqual(validateEnv(GOOD_PROD).errors, []);
 });
 
-for (const key of ['JWT_SECRET', 'COMMUNITY_HASH_KEY', 'AI_INTERNAL_KEY', 'CLIENT_ORIGIN', 'MONGODB_URI', 'AI_SERVICE_URL']) {
+for (const key of ['JWT_SECRET', 'COMMUNITY_HASH_KEY', 'AI_INTERNAL_KEY', 'CLIENT_ORIGIN', 'DATABASE_URL', 'AI_SERVICE_URL']) {
   test(`production fails without ${key}`, () => {
     assert.match(errorsOf(without(key)), new RegExp(key));
   });
@@ -39,7 +40,27 @@ test('production fails without email settings', () => {
 test('short or placeholder secrets are rejected', () => {
   assert.match(errorsOf({ ...GOOD_PROD, JWT_SECRET: 'short' }), /at least 32/);
   assert.match(errorsOf({ ...GOOD_PROD, JWT_SECRET: 'CHANGE_ME_TO_A_LONG_RANDOM_STRING_PLEASE_123' }), /placeholder/);
-  assert.match(errorsOf({ ...GOOD_PROD, MONGODB_URI: 'mongodb+srv://YOUR_DB_USER:YOUR_DB_PASSWORD@x.mongodb.net/cyberrakshak' }), /placeholder/);
+  assert.match(errorsOf({ ...GOOD_PROD, DATABASE_URL: 'postgresql://postgres.abc:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres' }), /placeholder/);
+});
+
+test('DATABASE_URL must be a PostgreSQL connection string', () => {
+  assert.match(errorsOf({ ...GOOD_PROD, DATABASE_URL: 'mongodb+srv://test-user:test-password@cluster0.abcde.mongodb.net/cyberrakshak' }), /postgresql:\/\//);
+  assert.match(errorsOf({ ...GOOD_PROD, DATABASE_URL: 'postgresql://postgres:test-password@host:99999/postgres' }), /not a valid connection string/);
+  assert.deepEqual(validateEnv({ ...GOOD_PROD, DATABASE_URL: 'postgres://test-user:test-password@db.internal:5432/postgres' }).errors, []);
+});
+
+test('production refuses an unencrypted remote database and warns when the certificate is not verified', () => {
+  assert.match(errorsOf({ ...GOOD_PROD, DATABASE_URL: `${GOOD_PROD.DATABASE_URL}?sslmode=disable` }), /sslmode=disable/);
+  const noCa = { ...GOOD_PROD };
+  delete noCa.DATABASE_CA_CERT;
+  const r = validateEnv(noCa);
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.warnings.some((w) => w.includes('DATABASE_CA_CERT')));
+});
+
+test('an old MONGODB_URI setting is named in a warning', () => {
+  const r = validateEnv({ ...GOOD_PROD, MONGODB_URI: 'mongodb://localhost/cyberrakshak' });
+  assert.ok(r.warnings.some((w) => w.includes('MONGODB_URI is no longer used')));
 });
 
 test('reusing one secret for two jobs is rejected', () => {
@@ -63,7 +84,7 @@ test('error messages never contain secret values', () => {
 });
 
 test('development only warns about the missing AI key', () => {
-  const r = validateEnv({ NODE_ENV: 'development', JWT_SECRET: k('a'), MONGODB_URI: 'mongodb://localhost/cyberrakshak' });
+  const r = validateEnv({ NODE_ENV: 'development', JWT_SECRET: k('a'), DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:5432/postgres' });
   assert.deepEqual(r.errors, []);
   assert.ok(r.warnings.some((w) => w.includes('AI_INTERNAL_KEY')));
 });
@@ -94,7 +115,7 @@ test('login cookie is Secure, HttpOnly and SameSite=Lax in production', () => {
     process.env.JWT_SECRET = '${k('a')}';
     const { setAuthCookie } = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'middleware', 'auth.js'))});
     const res = { cookie: (name, value, opts) => console.log(JSON.stringify({ name, opts })) };
-    setAuthCookie(res, { _id: 'abc', tokenVersion: 0 });
+    setAuthCookie(res, { id: 'abc', tokenVersion: 0 });
   `;
   const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', cwd: path.join(__dirname, '..') });
   const out = JSON.parse(r.stdout.trim());

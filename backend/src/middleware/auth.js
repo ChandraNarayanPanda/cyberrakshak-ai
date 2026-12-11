@@ -1,4 +1,4 @@
-﻿const jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const COOKIE = 'cr_token';
@@ -16,7 +16,7 @@ function cookieOptions() {
 
 // The token carries the user's "session version". Raising it in the database signs out every device.
 function setAuthCookie(res, user) {
-  const token = jwt.sign({ sub: String(user._id), v: user.tokenVersion || 0 }, secret(), { expiresIn: '7d' });
+  const token = jwt.sign({ sub: String(user.id), v: user.tokenVersion || 0 }, secret(), { expiresIn: '7d' });
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: 7 * 24 * 60 * 60 * 1000 });
 }
 

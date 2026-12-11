@@ -16,7 +16,7 @@ See [STATUS.md](STATUS.md) for what is finished and what is not.
 | Folder | What it is | Port |
 |---|---|---|
 | `frontend/` | React + TypeScript + Vite + Tailwind v4 | 5173 |
-| `backend/` | Node.js + Express + Mongoose (MongoDB Atlas) | 5000 |
+| `backend/` | Node.js + Express + PostgreSQL (`pg`; Supabase in production) | 5000 |
 | `ai-service/` | Python FastAPI rule engines, QR (OpenCV), OCR (RapidOCR) | 8000 |
 
 The browser talks only to the backend. Only the backend talks to the AI service, using a
@@ -24,15 +24,15 @@ private shared key (`AI_INTERNAL_KEY`, sent in the `X-Internal-Key` header).
 
 ## Setup on Windows (PowerShell)
 
-Needs: Node.js 22 or newer, Python 3.13, Git, Docker Desktop (for the local database). MongoDB Atlas is only needed for production.
+Needs: Node.js 22 or newer, Python 3.13, Git. A Supabase project is only needed for production.
 
-### Database for development (local MongoDB in Docker)
+### Database for development (local PostgreSQL, no Docker)
 
 ```powershell
-docker run -d --name cyberrakshak-mongo -p 127.0.0.1:27017:27017 -v cyberrakshak-mongo-data:/data/db --restart unless-stopped mongo:8
+cd C:\CyberRakshak\backend; npm run db:local
 ```
 
-In `backend/.env` set `MONGODB_URI=mongodb://127.0.0.1:27017/cyberrakshak`. It only listens on this computer, so no IP rules and no password are needed. The data stays in the Docker volume `cyberrakshak-mongo-data` across restarts. `scripts/start-all.ps1` starts it automatically.
+This runs a real PostgreSQL engine (PGlite) inside Node. In `backend/.env` set `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54329/postgres` and `DATABASE_POOL_MAX=1`. It only listens on this computer. The data stays in `backend/.local-db/` across restarts. The backend creates the tables itself on start. `scripts/start-all.ps1` starts the local database automatically when `backend/.env` points to it.
 
 ```powershell
 cd C:\CyberRakshak\backend;   npm install
@@ -61,7 +61,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 | File | Variable | Required | Meaning |
 |---|---|---|---|
-| backend/.env | `MONGODB_URI` | yes | Development: `mongodb://127.0.0.1:27017/cyberrakshak` (local Docker). Production: Atlas connection string of a readWrite-only user. Database `cyberrakshak` |
+| backend/.env | `DATABASE_URL` | yes | Development: `postgresql://postgres:postgres@127.0.0.1:54329/postgres` (`npm run db:local`). Production: Supabase **Session pooler** connection string |
+| backend/.env | `DATABASE_POOL_MAX` | dev only | `1` for the local database. Leave unset in production (default 5) |
+| backend/.env | `DATABASE_CA_CERT` | recommended in production | Supabase CA certificate (PEM), so the database certificate is verified |
 | backend/.env | `JWT_SECRET` | yes | 32+ random characters, signs the login cookie |
 | backend/.env | `COMMUNITY_HASH_KEY` | yes | 32+ random characters, hashes phone/UPI/email in community reports |
 | backend/.env | `AI_INTERNAL_KEY` | yes (prod) | Shared key, **same value** as in ai-service/.env |
@@ -87,9 +89,9 @@ cd C:\CyberRakshak\frontend;   npm run dev
 
 Then open http://localhost:5173.
 
-If the backend says **"MongoDB connection failed"**:
-- Local database: start Docker Desktop, then `docker start cyberrakshak-mongo`.
-- Atlas: open MongoDB Atlas → Network Access and add your current IP address.
+If the backend says **`database_connection_failed`**:
+- Local database: start it with `npm run db:local` in `backend/`.
+- Supabase: use the **Session pooler** string (not "Direct connection"), check the password, and restore the project in the dashboard if it was paused.
 
 Make an admin (command line only): `node backend/scripts/make-admin.js you@example.com`
 
@@ -141,13 +143,13 @@ After changing the rules, also run `.\.venv\Scripts\python.exe -m tools.make_exa
 
 ## Deploy
 
-Ready to deploy, all on free tiers: **website on Vercel**, **backend and AI service on Render**, **database on MongoDB Atlas**. Vercel cannot run the backend server or the AI service (the AI image with OpenCV and OCR models is about 730 MB).
+Ready to deploy, all on free tiers: **website on Vercel**, **backend and AI service on Render**, **database on Supabase (PostgreSQL)**. Vercel cannot run the backend server or the AI service (the AI image with OpenCV and OCR models is about 730 MB).
 
-Follow [docs/deployment.md](docs/deployment.md): GitHub → Atlas → Render (one-click Blueprint) → Vercel → smoke test.
+Follow [docs/deployment.md](docs/deployment.md): GitHub → Supabase → Render (one-click Blueprint) → Vercel → smoke test.
 
 - `render.yaml`: Render Blueprint for the backend and the AI service (generates the secrets and shares the AI key).
 - `scripts/smoke-test.js`: checks the live site from outside (health, HTTPS, headers, a check, sign-up and cookie, CSRF, AI service locked).
 - `frontend/vercel.json`: SPA fallback, `/api` rewrite to the backend, security headers.
 - `ai-service/Dockerfile`: production image (non-root, health check, pinned and hashed packages).
 - `.github/workflows/check.yml`: runs `check-all` and builds the image on every push.
-- `node backend/scripts/check-db.js`: read-only check of indexes, auto-delete (TTL) and database user rights.
+- `node backend/scripts/check-db.js`: read-only check of the tables, indexes, row-level security, TLS, and that Supabase's API roles cannot read the data.

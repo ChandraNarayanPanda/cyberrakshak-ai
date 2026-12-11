@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const AuthToken = require('../models/AuthToken');
+const { T, query, isUniqueViolation } = require('../config/db');
 const { setAuthCookie, clearAuthCookie } = require('../middleware/auth');
 const { newToken, hashToken } = require('../utils/tokens');
 const { passwordProblem } = require('../utils/password');
@@ -17,14 +17,17 @@ const GENERIC_FORGOT = 'If an account exists for that email, we have sent a link
 const LOGIN_FAILED = 'Incorrect email or password. After several wrong attempts, the account is locked for 15 minutes.';
 
 const str = (v) => (typeof v === 'string' ? v : '');
-const publicUser = (u) => ({ id: u._id, displayName: u.displayName, email: u.email, role: u.role, emailVerified: !!u.emailVerified });
+const publicUser = (u) => ({ id: u.id, displayName: u.displayName, email: u.email, role: u.role, emailVerified: !!u.emailVerified });
 const siteOrigin = () => (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',')[0].trim();
 
 // Only the newest link of each kind works.
 async function issueToken(user, type, ttlMs) {
-  await AuthToken.deleteMany({ userId: user._id, type });
+  await query(`DELETE FROM ${T.authTokens} WHERE user_id = $1 AND type = $2`, [user.id, type]);
   const { raw, hash } = newToken();
-  await AuthToken.create({ userId: user._id, type, tokenHash: hash, expiresAt: new Date(Date.now() + ttlMs) });
+  await query(
+    `INSERT INTO ${T.authTokens} (user_id, type, token_hash, expires_at) VALUES ($1, $2, $3, $4)`,
+    [user.id, type, hash, new Date(Date.now() + ttlMs)]
+  );
   return raw;
 }
 
@@ -53,7 +56,7 @@ async function register(req, res) {
   if (problem) return res.status(400).json({ error: problem });
 
   try {
-    if (await User.findOne({ email })) {
+    if (await User.findByEmail(email)) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
     const passwordHash = await bcrypt.hash(password, 12);
@@ -62,7 +65,7 @@ async function register(req, res) {
     sendVerification(user).catch((err) => logger.error('could_not_send_the_verification_email', { message: err.message }));
     return res.status(201).json({ user: publicUser(user) });
   } catch (err) {
-    if (err && err.code === 11000) {
+    if (isUniqueViolation(err)) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
     logger.error('register_error', { message: err.message });
@@ -75,7 +78,7 @@ async function login(req, res) {
   const password = str(req.body.password);
 
   try {
-    const user = email ? await User.findOne({ email }) : null;
+    const user = email ? await User.findByEmail(email) : null;
 
     // A locked account behaves like a wrong password, and still takes the same time.
     if (user && user.lockUntil && user.lockUntil > new Date()) {
@@ -85,21 +88,12 @@ async function login(req, res) {
 
     const ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
     if (!user || !ok || user.status !== 'active') {
-      if (user) {
-        user.failedLogins = (user.failedLogins || 0) + 1;
-        if (user.failedLogins >= MAX_FAILS) {
-          user.lockUntil = new Date(Date.now() + LOCK_MS);
-          user.failedLogins = 0;
-        }
-        await user.save();
-      }
+      if (user) await User.recordFailedLogin(user.id, MAX_FAILS, new Date(Date.now() + LOCK_MS));
       return res.status(401).json({ error: LOGIN_FAILED });
     }
 
     if (user.failedLogins || user.lockUntil) {
-      user.failedLogins = 0;
-      user.lockUntil = null;
-      await user.save();
+      await User.update(user.id, { failedLogins: 0, lockUntil: null });
     }
     setAuthCookie(res, user);
     return res.json({ user: publicUser(user) });
@@ -124,11 +118,16 @@ async function verifyEmail(req, res) {
     return res.status(400).json({ error: 'This link is not valid. Please request a new one.' });
   }
   try {
-    const doc = await AuthToken.findOneAndDelete({ tokenHash: hashToken(token), type: 'verify_email' });
-    if (!doc || doc.expiresAt < new Date()) {
+    // Deleting and reading in one step means a link can only ever be used once.
+    const { rows } = await query(
+      `DELETE FROM ${T.authTokens} WHERE token_hash = $1 AND type = 'verify_email' RETURNING user_id, expires_at`,
+      [hashToken(token)]
+    );
+    const doc = rows[0];
+    if (!doc || doc.expires_at < new Date()) {
       return res.status(400).json({ error: 'This link is invalid or has expired. Please request a new one.' });
     }
-    await User.updateOne({ _id: doc.userId }, { $set: { emailVerified: true } });
+    await User.update(doc.user_id, { emailVerified: true });
     return res.json({ ok: true });
   } catch (err) {
     logger.error('verify_email_error', { message: err.message });
@@ -159,7 +158,7 @@ async function forgotPassword(req, res) {
 
   setImmediate(async () => {
     try {
-      const user = await User.findOne({ email });
+      const user = await User.findByEmail(email);
       if (!user || user.status !== 'active') return;
       const raw = await issueToken(user, 'reset_password', RESET_MS);
       const link = `${siteOrigin()}/reset-password?token=${raw}`;
@@ -182,24 +181,32 @@ async function resetPassword(req, res) {
     return res.status(400).json({ error: 'This link is not valid. Please request a new one.' });
   }
   try {
-    const doc = await AuthToken.findOne({ tokenHash: hashToken(token), type: 'reset_password' });
-    if (!doc || doc.expiresAt < new Date()) {
+    const { rows } = await query(
+      `SELECT user_id, expires_at FROM ${T.authTokens} WHERE token_hash = $1 AND type = 'reset_password'`,
+      [hashToken(token)]
+    );
+    const doc = rows[0];
+    if (!doc || doc.expires_at < new Date()) {
       return res.status(400).json({ error: 'This link is invalid or has expired. Please request a new one.' });
     }
-    const user = await User.findById(doc.userId);
+    const user = await User.findById(doc.user_id);
     if (!user || user.status !== 'active') {
       return res.status(400).json({ error: 'This link is invalid or has expired. Please request a new one.' });
     }
     const problem = passwordProblem(password, user.email);
     if (problem) return res.status(400).json({ error: problem });
 
-    user.passwordHash = await bcrypt.hash(password, 12);
-    user.tokenVersion = (user.tokenVersion || 0) + 1; // signs out every device
-    user.emailVerified = true; // reading the email proves control of it
-    user.failedLogins = 0;
-    user.lockUntil = null;
-    await user.save();
-    await AuthToken.deleteMany({ userId: user._id, type: 'reset_password' });
+    await User.update(
+      user.id,
+      {
+        passwordHash: await bcrypt.hash(password, 12),
+        emailVerified: true, // reading the email proves control of it
+        failedLogins: 0,
+        lockUntil: null,
+      },
+      { bumpTokenVersion: true } // signs out every device
+    );
+    await query(`DELETE FROM ${T.authTokens} WHERE user_id = $1 AND type = 'reset_password'`, [user.id]);
     clearAuthCookie(res);
     return res.json({ ok: true });
   } catch (err) {
@@ -219,10 +226,9 @@ async function changePassword(req, res) {
     if (problem) return res.status(400).json({ error: problem });
     if (next === current) return res.status(400).json({ error: 'Please choose a new password that is different from the old one.' });
 
-    req.user.passwordHash = await bcrypt.hash(next, 12);
-    req.user.tokenVersion = (req.user.tokenVersion || 0) + 1; // signs out other devices
-    await req.user.save();
-    setAuthCookie(res, req.user); // keep this device signed in
+    // Signs out other devices.
+    const user = await User.update(req.user.id, { passwordHash: await bcrypt.hash(next, 12) }, { bumpTokenVersion: true });
+    setAuthCookie(res, user); // keep this device signed in
     return res.json({ ok: true });
   } catch (err) {
     logger.error('change_password_error', { message: err.message });
@@ -231,8 +237,7 @@ async function changePassword(req, res) {
 }
 
 async function logoutAll(req, res) {
-  req.user.tokenVersion = (req.user.tokenVersion || 0) + 1;
-  await req.user.save();
+  await User.update(req.user.id, {}, { bumpTokenVersion: true });
   clearAuthCookie(res);
   res.json({ ok: true });
 }

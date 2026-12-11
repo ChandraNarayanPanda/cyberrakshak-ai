@@ -9,19 +9,18 @@ For developers and reviewers. The user-facing version is the Privacy Policy page
 - Anything sent to a third party is opt-in and explained on screen.
 - No tracking, ads or analytics. No model training on user data.
 
-## What is stored (MongoDB Atlas, database `cyberrakshak`)
+## What is stored (Supabase PostgreSQL, schema `cyberrakshak`)
 
 | Collection | Fields | Linked to a person? | Deleted |
 |---|---|---|---|
 | `users` | name, email, bcrypt password hash, role, status, emailVerified, failedLogins, lockUntil, tokenVersion, preferences (retentionDays, saveReports), createdAt | yes | when the user deletes the account |
 | `analyses` | inputType, riskLabel, categories, findings (ruleId, title, category, severity, **evidence**: up to 3 snippets of up to 120 characters per finding, numbers of 4+ digits masked; link parts; masked UPI payee and amount), engineVersion, mlModel, createdAt, expiresAt | only if logged in | TTL: 7/30/90 days (user's choice, default 30); guests 30 days. Not saved at all if the user turned saving off |
-| `feedbacks` | analysisId, userId or null, rating, note (≤ 500, numbers of 6+ digits masked), inputType, riskLabel, engineVersion | optional | TTL 180 days; also with "delete my reports" and account deletion |
-| `authtokens` | userId, type (verify_email / reset_password), **hash** of the link code, expiresAt | yes | TTL at expiry (24 h / 1 h); also on account deletion |
+| `feedback` | analysisId, userId or null, rating, note (≤ 500, numbers of 6+ digits masked), inputType, riskLabel, engineVersion | optional | TTL 180 days; also with "delete my reports" and account deletion |
+| `auth_tokens` | userId, type (verify_email / reset_password), **hash** of the link code, expiresAt | yes | TTL at expiry (24 h / 1 h); also on account deletion |
 | `communityreports` | category, indicatorType, indicatorValue (**links only**), indicatorHash (keyed HMAC), display (masked), description (≤ 500, long numbers and emails hidden), reporters (user IDs), createdBy, status, moderation fields, disputes (userId, reason) | reporters by ID | **no automatic deletion**; moderator can remove. Account deletion removes the user's ID from reporters, disputes and createdBy |
 | `auditlogs` | adminId, action, targetType, targetId, note, createdAt | admins only | **no automatic deletion** |
 
-TTL indexes are declared in the Mongoose models (`expires: 0` on `expiresAt`). MongoDB removes expired documents roughly every 60 seconds.
-NOT VERIFIED on Atlas from this code alone. Planned check in Step 28.
+"TTL" here means an expiry date (`expires_at`) on each row. PostgreSQL has no automatic expiry, so the backend deletes expired rows when it starts and then every hour, and every read skips expired rows, so an expired result is never shown even while the server sleeps (`backend/src/config/db.js`, tested in `backend/tests/db.test.js`).
 
 ## What is NOT stored
 
@@ -43,7 +42,7 @@ The Inter font is self-hosted. The page loads no third-party resources (checked 
 
 | Who | Receives | When | Notes |
 |---|---|---|---|
-| MongoDB Atlas | everything in the table above | always | Region to be documented. Free tier has no backups |
+| Supabase | everything in the table above | always | Region chosen when the project is created (Mumbai recommended). Free tier has no downloadable backups |
 | Google Safe Browsing | one link address | only if the user ticks the box and a key is configured | non-commercial use only; a commercial launch needs Google Web Risk |
 | Email provider (SMTP) | user's email + verification/reset email content | when those emails are sent | provider not chosen yet. In development emails are printed in the terminal |
 | Hosting providers | server logs incl. IP addresses (their own logs) | always, once deployed | not deployed yet |

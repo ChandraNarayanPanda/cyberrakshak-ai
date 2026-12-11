@@ -1,6 +1,5 @@
-const mongoose = require('mongoose');
-const Analysis = require('../models/Analysis');
-const Feedback = require('../models/Feedback');
+const { T, query } = require('../config/db');
+const { isId } = require('../utils/ids');
 const { analyzeText, analyzeUrl, analyzeJob, analyzeQr, analyzeScreenshot } = require('../services/aiClient');
 const logger = require('../utils/logger');
 
@@ -27,23 +26,28 @@ async function run(req, res, inputType, callAi) {
   let id = null;
   if (!req.user || saveReports) {
     try {
-      const saved = await Analysis.create({
-        userId: req.user ? req.user._id : null,
-        inputType,
-        riskLabel: result.risk_label,
-        categories: result.categories,
-        findings: result.findings.map((f) => ({
-          ruleId: f.rule_id,
-          title: f.title,
-          category: f.category,
-          severity: f.severity,
-          evidence: f.evidence,
-        })),
-        engineVersion: result.engine_version,
-        mlModel: result.ml_model,
-        expiresAt: new Date(Date.now() + (req.user ? retentionDays : 30) * DAY),
-      });
-      id = saved._id;
+      const findings = (result.findings || []).map((f) => ({
+        ruleId: f.rule_id,
+        title: f.title,
+        category: f.category,
+        severity: f.severity,
+        evidence: f.evidence,
+      }));
+      const { rows } = await query(
+        `INSERT INTO ${T.analyses} (user_id, input_type, risk_label, categories, findings, engine_version, ml_model, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [
+          req.user ? req.user.id : null,
+          inputType,
+          result.risk_label,
+          result.categories || [],
+          JSON.stringify(findings),
+          result.engine_version,
+          result.ml_model,
+          new Date(Date.now() + (req.user ? retentionDays : 30) * DAY),
+        ]
+      );
+      id = rows[0].id;
     } catch (err) {
       logger.error('could_not_save_analysis', { message: err.message });
     }
@@ -96,49 +100,47 @@ async function createJobAnalysis(req, res) {
   return run(req, res, 'job', () => analyzeJob(payload));
 }
 
-async function listMine(req, res) {
-  const items = await Analysis.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(100).lean();
-  res.json({
-    reports: items.map((a) => ({
-      id: a._id,
-      inputType: a.inputType,
-      riskLabel: a.riskLabel,
-      categories: a.categories,
-      findings: (a.findings || []).map((f) => ({ title: f.title, severity: f.severity })),
-      createdAt: a.createdAt,
-      expiresAt: a.expiresAt,
-    })),
-  });
-}
-
-async function deleteMine(req, res) {
-  const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ error: 'Invalid report id.' });
-  }
-  const removed = await Analysis.findOneAndDelete({ _id: id, userId: req.user._id });
-  if (!removed) {
-    return res.status(404).json({ error: 'Report not found.' });
-  }
-  await Feedback.deleteOne({ analysisId: id });
-  return res.json({ ok: true });
-}
-
-module.exports = { createTextAnalysis, createUrlAnalysis, createJobAnalysis, listMine, deleteMine };
-
-
 async function createQrAnalysis(req, res) {
   const contextReceive = !!req.body && req.body.context_receive === 'true';
   return run(req, res, 'qr', () => analyzeQr(req.file.buffer, req.file.detectedType, contextReceive));
 }
 
-module.exports.createQrAnalysis = createQrAnalysis;
-
-
 async function createScreenshotAnalysis(req, res) {
   return run(req, res, 'screenshot', () => analyzeScreenshot(req.file.buffer, req.file.detectedType));
 }
 
-module.exports.createScreenshotAnalysis = createScreenshotAnalysis;
+// The short form of a saved result used in lists.
+function listItem(a) {
+  return {
+    id: a.id,
+    inputType: a.input_type,
+    riskLabel: a.risk_label,
+    categories: a.categories,
+    findings: (a.findings || []).map((f) => ({ title: f.title, severity: f.severity })),
+    createdAt: a.created_at,
+    expiresAt: a.expires_at,
+  };
+}
 
+async function listMine(req, res) {
+  const { rows } = await query(
+    `SELECT * FROM ${T.analyses} WHERE user_id = $1 AND expires_at > now() ORDER BY created_at DESC LIMIT 100`,
+    [req.user.id]
+  );
+  res.json({ reports: rows.map(listItem) });
+}
 
+async function deleteMine(req, res) {
+  const { id } = req.params;
+  if (!isId(id)) {
+    return res.status(400).json({ error: 'Invalid report id.' });
+  }
+  const removed = await query(`DELETE FROM ${T.analyses} WHERE id = $1 AND user_id = $2`, [id, req.user.id]);
+  if (!removed.rowCount) {
+    return res.status(404).json({ error: 'Report not found.' });
+  }
+  await query(`DELETE FROM ${T.feedback} WHERE analysis_id = $1`, [id]);
+  return res.json({ ok: true });
+}
+
+module.exports = { createTextAnalysis, createUrlAnalysis, createJobAnalysis, createQrAnalysis, createScreenshotAnalysis, listMine, deleteMine, listItem };

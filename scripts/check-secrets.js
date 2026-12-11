@@ -23,8 +23,9 @@ const PLACEHOLDER = /^(|your[\w-]*|<[^>]*>|\$\{[^}]*\}|change_?me[\w-]*|paste[\w
 const RULES = [
   {
     name: 'database URL with a password',
-    re: /mongodb(?:\+srv)?:\/\/([^:\s/@'"`]+):([^@\s'"`]+)@/g,
-    check: (m) => !PLACEHOLDER.test(m[2]) && !/^(YOUR_|<)/i.test(m[2]),
+    re: /(?:mongodb(?:\+srv)?|postgres(?:ql)?):\/\/([^:\s/@'"`]+):([^@\s'"`]+)@([^\s/:'"`$]*)/g,
+    // A database on this computer (localhost) is not reachable by anyone else.
+    check: (m) => !PLACEHOLDER.test(m[2]) && !/^(YOUR[_-]|<|\[YOUR)/i.test(m[2]) && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(m[3]),
   },
   { name: 'Google API key', re: /AIza[0-9A-Za-z_-]{35}/g },
   { name: 'private key block', re: new RegExp('-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE' + ' KEY-----', 'g') },

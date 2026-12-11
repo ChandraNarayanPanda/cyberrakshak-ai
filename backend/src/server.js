@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 
 const logger = require('./utils/logger');
 const { validateEnv } = require('./config/env');
@@ -13,12 +13,18 @@ if (errors.length) {
 }
 
 const app = require('./app');
-const connectDB = require('./config/db');
+const { connectDB, hideSecrets } = require('./config/db');
 
 const PORT = process.env.PORT || 5000;
 
 async function start() {
-  await connectDB();
+  try {
+    await connectDB();
+    logger.info('database_connected');
+  } catch (err) {
+    logger.error('database_connection_failed', { message: hideSecrets(err.message) });
+    process.exit(1);
+  }
   app.listen(PORT, () => {
     logger.info('server_started', { port: Number(PORT), url: `http://localhost:${PORT}`, mode: process.env.NODE_ENV || 'development' });
   });

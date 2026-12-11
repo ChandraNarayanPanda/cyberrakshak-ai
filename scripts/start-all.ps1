@@ -1,12 +1,9 @@
 ﻿# Starts everything for local development: database, AI service, backend, website.
 
-# 1. Local MongoDB in Docker (only reachable from this computer). Needs Docker Desktop.
-if (-not (docker ps --filter "name=cyberrakshak-mongo" --filter "status=running" --format '{{.Names}}' 2>$null)) {
-    if (docker ps -a --filter "name=cyberrakshak-mongo" --format '{{.Names}}' 2>$null) {
-        docker start cyberrakshak-mongo | Out-Null
-    } else {
-        docker run -d --name cyberrakshak-mongo -p 127.0.0.1:27017:27017 -v cyberrakshak-mongo-data:/data/db --restart unless-stopped mongo:8 | Out-Null
-    }
+# 1. Local database (PGlite, no Docker needed), only if backend/.env points to it.
+if (Select-String -Path 'C:\CyberRakshak\backend\.env' -Pattern '127\.0\.0\.1:54329' -Quiet) {
+    Start-Process powershell -ArgumentList '-NoExit','-Command','cd C:\CyberRakshak\backend; npm run db:local'
+    Start-Sleep -Seconds 4
 }
 
 # 2. AI service, backend and website, each in its own window.

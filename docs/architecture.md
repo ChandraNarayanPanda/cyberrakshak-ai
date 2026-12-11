@@ -6,7 +6,7 @@ CyberRakshak AI has three programs and one database.
 flowchart LR
     U["Browser<br/>(React app)"] -- "HTTPS + login cookie<br/>/api/*" --> B["Backend<br/>Node.js + Express<br/>port 5000"]
     B -- "X-Internal-Key<br/>private shared key" --> A["AI service<br/>Python FastAPI<br/>port 8000"]
-    B -- "Mongoose" --> D[("MongoDB Atlas<br/>database: cyberrakshak")]
+    B -- "pg (TLS)" --> D[("Supabase PostgreSQL<br/>schema: cyberrakshak")]
     B -. "verification and reset emails<br/>(SMTP, optional)" .-> M["Email provider"]
     A -. "only if the user ticks the box<br/>link address only" .-> G["Google Safe Browsing"]
 ```
@@ -16,7 +16,7 @@ Plain-text version of the same picture:
 ```
 Browser ──/api/*──> Backend (Express, :5000) ──X-Internal-Key──> AI service (FastAPI, :8000)
                          │                                              │
-                         ├──> MongoDB Atlas (database "cyberrakshak")   └──(opt-in)──> Google Safe Browsing
+                         ├──> Supabase PostgreSQL (schema "cyberrakshak") └──(opt-in)──> Google Safe Browsing
                          └──> Email provider (SMTP, optional)
 ```
 
@@ -26,7 +26,7 @@ Browser ──/api/*──> Backend (Express, :5000) ──X-Internal-Key──>
 |---|---|---|---|
 | Browser | Backend | JSON and image uploads under `/api` | Login is an HttpOnly cookie `cr_token`. CORS allows only `CLIENT_ORIGIN`. |
 | Backend | AI service | The content to check | Sends `X-Internal-Key`. The AI service answers 401 without it. |
-| Backend | MongoDB Atlas | Accounts, result summaries, feedback, community reports, tokens, audit log | Never the full message or image. See [privacy.md](privacy.md). |
+| Backend | Supabase (PostgreSQL) | Accounts, result summaries, feedback, community reports, tokens, audit log | Never the full message or image. See [privacy.md](privacy.md). |
 | Backend | Email provider | Verification and reset emails | In development with no SMTP settings, emails are printed in the backend terminal instead. |
 | AI service | Google Safe Browsing | One link address | Only when the user ticks the box **and** `GOOGLE_SAFE_BROWSING_KEY` is set. |
 | Anything | Submitted links | **Nothing** | Links are never opened. Tests block all network access during analysis. |
@@ -66,7 +66,7 @@ The browser never talks to the AI service or the database directly.
 2. The backend checks the length (1 to 5000 characters) and the rate limit, and reads the login cookie if there is one.
 3. The backend calls `POST /api/v1/analyze/text` on the AI service with the shared key.
 4. The AI service normalizes the text, runs the rules, checks links found in the text (without opening them) and returns a label, evidence and next steps.
-5. The backend saves a short summary (unless the user turned saving off), with an expiry date. MongoDB deletes it automatically when it expires.
+5. The backend saves a short summary (unless the user turned saving off), with an expiry date. The backend deletes expired rows every hour (and never shows an expired one).
 6. The browser shows the result and moves focus to it.
 7. If the AI service fails or is down, the backend answers 503. The browser shows "no result, do not assume it is safe". It never shows a result.
 

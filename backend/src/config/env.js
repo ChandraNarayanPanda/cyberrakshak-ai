@@ -1,7 +1,7 @@
 // Checks the environment before the server starts.
 // Messages name the variable only. They never print a value.
 
-const PLACEHOLDER = /CHANGE_ME|YOUR_|PASTE_|<[^>]*>|example\.com/i;
+const PLACEHOLDER = /CHANGE_ME|YOUR[_-]|PASTE_|<[^>]*>|example\.com/i;
 const MIN_SECRET = 32;
 
 function isProd(env) {
@@ -13,6 +13,26 @@ function secretProblem(name, value) {
   if (PLACEHOLDER.test(value)) return `${name} still has the example placeholder value.`;
   if (value.length < MIN_SECRET) return `${name} must be at least ${MIN_SECRET} characters long.`;
   return null;
+}
+
+function databaseUrlProblem(value) {
+  if (!value) return 'DATABASE_URL is missing (the PostgreSQL / Supabase connection string).';
+  if (!/^postgres(ql)?:\/\//.test(value)) return 'DATABASE_URL must start with postgresql:// or postgres://.';
+  if (PLACEHOLDER.test(value)) return 'DATABASE_URL still has the example placeholder value.';
+  try {
+    new URL(value);
+  } catch {
+    return 'DATABASE_URL is not a valid connection string. If the password has special characters (@ : / # ? %), URL-encode them.';
+  }
+  return null;
+}
+
+function isLocalDb(value) {
+  try {
+    return ['localhost', '127.0.0.1', '::1', '[::1]'].includes(new URL(value).hostname);
+  } catch {
+    return false;
+  }
 }
 
 function origins(value) {
@@ -30,9 +50,11 @@ function validateEnv(env = process.env) {
   const jwt = secretProblem('JWT_SECRET', env.JWT_SECRET);
   if (jwt) errors.push(jwt);
 
-  if (!env.MONGODB_URI) errors.push('MONGODB_URI is missing.');
-  else if (!/^mongodb(\+srv)?:\/\//.test(env.MONGODB_URI)) errors.push('MONGODB_URI must start with mongodb:// or mongodb+srv://.');
-  else if (PLACEHOLDER.test(env.MONGODB_URI)) errors.push('MONGODB_URI still has the example placeholder value.');
+  const db = databaseUrlProblem(env.DATABASE_URL);
+  if (db) errors.push(db);
+  if (env.MONGODB_URI) {
+    warnings.push('MONGODB_URI is no longer used: the backend now uses PostgreSQL (Supabase). Set DATABASE_URL instead and remove MONGODB_URI.');
+  }
 
   if (!prod) {
     if (secretProblem('AI_INTERNAL_KEY', env.AI_INTERNAL_KEY)) {
@@ -70,6 +92,11 @@ function validateEnv(env = process.env) {
   else if (!/^https?:\/\//.test(env.AI_SERVICE_URL)) errors.push('AI_SERVICE_URL must start with https:// (or http:// on a private network).');
   else if (env.AI_SERVICE_URL.startsWith('http://') && !/\.internal(:\d+)?(\/|$)|^http:\/\/[a-z0-9-]+(:\d+)?(\/|$)/i.test(env.AI_SERVICE_URL)) {
     warnings.push('AI_SERVICE_URL uses http:// on a public address. Use https:// unless it is a private network address.');
+  }
+
+  if (env.DATABASE_URL && !isLocalDb(env.DATABASE_URL)) {
+    if (/[?&]sslmode=disable(&|$)/i.test(env.DATABASE_URL)) errors.push('DATABASE_URL must not use sslmode=disable in production: the database connection must be encrypted.');
+    if (!env.DATABASE_CA_CERT) warnings.push('DATABASE_CA_CERT is not set: the database connection is encrypted, but the server certificate is not verified. Paste your provider\'s CA certificate (Supabase: Database Settings > SSL Configuration) to verify it.');
   }
 
   const smtp = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'].filter((k) => !env[k]);

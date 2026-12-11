@@ -41,8 +41,10 @@ services:
           envVarKey: AI_INTERNAL_KEY
       - key: AI_SERVICE_URL
         sync: false                  # https://cyberrakshak-ai.onrender.com (copy from the AI service page)
-      - key: MONGODB_URI
-        sync: false                  # Atlas connection string of a readWrite-only user, ending in /cyberrakshak
+      - key: DATABASE_URL
+        sync: false                  # Supabase "Session pooler" connection string (Project > Connect), password filled in
+      - key: DATABASE_CA_CERT
+        sync: false                  # optional: Supabase CA certificate (PEM), so the database certificate is verified
       - key: CLIENT_ORIGIN
         sync: false                  # your exact Vercel address, e.g. https://cyberrakshak.vercel.app
       - key: SMTP_HOST

@@ -1,13 +1,12 @@
-const mongoose = require('mongoose');
-const Analysis = require('../models/Analysis');
-const Feedback = require('../models/Feedback');
+const { T, query } = require('../config/db');
+const { isId } = require('../utils/ids');
 const logger = require('../utils/logger');
 
 const RATINGS = ['helpful', 'too_cautious', 'missed_something', 'unclear'];
 
 async function createFeedback(req, res) {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) {
+  if (!isId(id)) {
     return res.status(400).json({ error: 'Invalid result id.' });
   }
 
@@ -22,28 +21,23 @@ async function createFeedback(req, res) {
   const note = (body.note || '').trim().slice(0, 500).replace(/\d{6,}/g, '******');
 
   try {
-    const analysis = await Analysis.findById(id).lean();
+    const { rows } = await query(`SELECT * FROM ${T.analyses} WHERE id = $1 AND expires_at > now()`, [id]);
+    const analysis = rows[0];
     if (!analysis) {
       return res.status(404).json({ error: 'This result is no longer available (results are deleted after the retention period).' });
     }
-    if (analysis.userId && !(req.user && String(req.user._id) === String(analysis.userId))) {
+    if (analysis.user_id && !(req.user && req.user.id === analysis.user_id)) {
       return res.status(403).json({ error: 'You can only send feedback on your own results.' });
     }
 
-    await Feedback.findOneAndUpdate(
-      { analysisId: analysis._id },
-      {
-        $set: {
-          userId: req.user ? req.user._id : null,
-          rating: body.rating,
-          note,
-          inputType: analysis.inputType,
-          riskLabel: analysis.riskLabel,
-          engineVersion: analysis.engineVersion,
-        },
-        $setOnInsert: { createdAt: new Date() },
-      },
-      { upsert: true, new: true }
+    // One feedback per result: a second answer replaces the first (created_at is kept).
+    await query(
+      `INSERT INTO ${T.feedback} (analysis_id, user_id, rating, note, input_type, risk_label, engine_version)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (analysis_id) DO UPDATE SET
+         user_id = EXCLUDED.user_id, rating = EXCLUDED.rating, note = EXCLUDED.note,
+         input_type = EXCLUDED.input_type, risk_label = EXCLUDED.risk_label, engine_version = EXCLUDED.engine_version`,
+      [analysis.id, req.user ? req.user.id : null, body.rating, note, analysis.input_type, analysis.risk_label, analysis.engine_version]
     );
     return res.json({ ok: true });
   } catch (err) {

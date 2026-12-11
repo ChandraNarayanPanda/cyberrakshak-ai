@@ -9,7 +9,7 @@
 | Website (React) | **Vercel** | Static site. `frontend/vercel.json` forwards `/api/*` to the backend, so the login cookie stays on your own site. |
 | Backend (Node.js) | **Render** free web service | Vercel cannot run a long-running Express server with in-memory rate limits. |
 | AI service (Python, Docker) | **Render** free web service | Too big for Vercel (OpenCV + OCR models; image about 730 MB). Measured peak memory **407 MiB**, so the free 512 MB plan works. |
-| Database | **MongoDB Atlas** free cluster | Hosted MongoDB. 512 MB storage, no backups on the free tier. |
+| Database | **Supabase** free project | Hosted PostgreSQL. 500 MB storage. Paused after 7 days without activity (one click to restore). |
 | Email | A transactional email provider (Brevo, Resend, Mailgun, Postmark...) | Sign-up verification and password-reset emails. Required in production. |
 
 **Free-tier limits (check each provider's current pricing page):**
@@ -21,7 +21,7 @@
 ---
 
 ## Step 1: Make the code safe to push, then push to GitHub
-1. If you ever used MongoDB Atlas before: **change that database user's password**, or delete that user (Atlas → Database Access). An old commit contained it.
+1. If you ever used MongoDB Atlas for this project: **delete that database user** (Atlas → Database Access), or the whole cluster. The project no longer uses it, and an old commit contained its password.
 2. Run the checks:
    ```powershell
    cd C:\CyberRakshak; node scripts/check-all.js
@@ -37,16 +37,31 @@
    ```
 5. On GitHub, open the **Actions** tab. The `check-all` workflow should finish with a green tick (about 5–10 minutes).
 
-## Step 2: Database (MongoDB Atlas)
-1. Atlas → **Database Access** → **Add New Database User**:
-   - Password: click **Autogenerate Secure Password** and save it in a password manager.
-   - Privileges → **Specific Privileges** → `readWrite` on database **`cyberrakshak`** only.
-2. Atlas → **Network Access** → **Add IP Address** → `0.0.0.0/0`. Render's free plan has no fixed IP address, so this is needed. The protection is the strong password and the limited user.
-3. Atlas → **Database** → **Connect** → **Drivers** → copy the connection string.
-   - Put the new user's password into it.
-   - Add `/cyberrakshak` before the `?`, like this:
-     `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/cyberrakshak?retryWrites=true&w=majority`
+## Step 2: Database (Supabase)
+1. supabase.com → sign in → **New project**.
+   - Name: `cyberrakshak`. Region: **Mumbai (ap-south-1)** if offered, or the nearest to India.
+   - **Database password:** click **Generate a password** and save it in a password manager. You need it in step 3.
+   - Wait about 2 minutes while the project is created.
+2. You do **not** create any tables. The backend creates them itself, in a private schema
+   `cyberrakshak`, the first time it starts. Supabase's automatic API cannot reach that schema,
+   and row-level security is switched on for every table, so the project's public keys
+   ("anon", "service_role") are never needed and must not be pasted anywhere.
+3. Click **Connect** (top of the project page) → **Connection string** → choose the **Session pooler**.
+   (Not "Direct connection": that one is IPv6-only, and Render cannot reach it.)
+   - It looks like:
+     `postgresql://postgres.abcdefghijkl:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres`
+   - Replace `[YOUR-PASSWORD]` (including the brackets) with the password from step 1.
+     If the password has special characters (`@ : / # ? %`), URL-encode them, or generate a new password with only letters and digits.
    - Keep it private. You will paste it into Render in Step 3.
+4. Recommended: **Project Settings → Database → SSL Configuration → Download certificate.**
+   Open the file in Notepad and copy all of it. It goes into `DATABASE_CA_CERT` on Render, so the
+   backend checks that it is really talking to your database. Without it the connection is still
+   encrypted, and the backend log shows a warning.
+   NOT TESTED against a real Supabase project: if the backend log shows a certificate error
+   (`database_connection_failed` with "certificate" or "self-signed" in it), delete
+   `DATABASE_CA_CERT` on Render and redeploy.
+5. Free-plan limits: 500 MB storage. A free project is **paused after 7 days without any database
+   activity**; restore it with one click in the dashboard. Free projects have no downloadable backups.
 
 ## Step 3: Backend + AI service (Render Blueprint)
 1. render.com → sign in with GitHub → **New** → **Blueprint** → choose your `cyberrakshak` repository.
@@ -54,7 +69,8 @@
 
    | Variable | What to paste |
    |---|---|
-   | `MONGODB_URI` | the Atlas connection string from Step 2 |
+   | `DATABASE_URL` | the Supabase Session pooler connection string from Step 2, password filled in |
+   | `DATABASE_CA_CERT` | the certificate text from Step 2.4 (optional, recommended) |
    | `AI_SERVICE_URL` | `https://cyberrakshak-ai.onrender.com` (if Render shows a different address for the AI service, use that) |
    | `CLIENT_ORIGIN` | your Vercel address, for example `https://cyberrakshak.vercel.app`. If you don't know it yet, enter this guess and correct it after Step 4 |
    | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | from your email provider (verified sender domain) |
@@ -90,16 +106,16 @@ Expected: `0 failed`. The first run may wait up to 3 minutes while Render wakes 
 
 Then, in the browser: sign up with your real email, click the verification link, and run a check.
 
-Make yourself admin: connect locally with the production `MONGODB_URI`, without saving it to a file:
+Make yourself admin: connect locally with the production `DATABASE_URL`, without saving it to a file:
 ```powershell
 cd C:\CyberRakshak\backend
-$env:MONGODB_URI = 'paste-the-atlas-string-here'; node scripts/make-admin.js you@email.com; Remove-Item Env:MONGODB_URI
+$env:DATABASE_URL = 'paste-the-supabase-string-here'; node scripts/make-admin.js you@email.com; Remove-Item Env:DATABASE_URL
 ```
 
 ## After launch
 - **Content-Security-Policy:** after a week without problems, rename the header `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `frontend/vercel.json`.
 - **Rate limits and client IPs:** the backend is behind two proxies (Vercel, then Render). With the default `TRUST_PROXY=1` some users may share a rate limit. `TRUST_PROXY=2` sees real user IPs, but lets people who call the Render address directly fake theirs. NOT TESTED on the real hosts. Watch for "Too many requests" complaints.
-- **Legal pages:** fill in the placeholders at the top of `frontend/src/legal/LegalPage.tsx` (operator, contact, grievance contact), and name Vercel, Render, MongoDB Atlas and your email provider in the Privacy Policy. Have a qualified person review both pages.
+- **Legal pages:** fill in the placeholders at the top of `frontend/src/legal/LegalPage.tsx` (operator, contact, grievance contact), and name Vercel, Render, Supabase and your email provider in the Privacy Policy. Have a qualified person review both pages.
 - **Google Safe Browsing (optional):** non-commercial use only; a commercial launch needs Google Web Risk. Restrict the key to the Safe Browsing API only, and keep it only on the AI service.
 - **Updates:** Python packages are edited in `ai-service/requirements.in`, then the hashed `requirements.txt` is regenerated (the command is at the top of `requirements.in`). Update the Docker base image digest in `ai-service/Dockerfile` every few months.
 
@@ -109,4 +125,4 @@ $env:MONGODB_URI = 'paste-the-atlas-string-here'; node scripts/make-admin.js you
 - **`scripts/smoke-test.js` against a local stand-in for Vercel:** 21 passed. The only failure was "HTTPS" (expected on a local http address).
 - **A browser sweep of 22 pages,** including sign-up, an analysis, the dashboard and account deletion: 0 errors.
 
-**NOT TESTED** (needs your accounts): the real Render, Vercel and Atlas setup, real email delivery, cold-start times, and `render.yaml` itself (Render validates it when you apply the Blueprint).
+**NOT TESTED** (needs your accounts): the real Render, Vercel and Supabase setup, real email delivery, cold-start times, and `render.yaml` itself (Render validates it when you apply the Blueprint).

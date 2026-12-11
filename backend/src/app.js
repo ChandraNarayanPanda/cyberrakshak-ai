@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
-const mongoose = require('mongoose');
+const { dbHealth } = require('./config/db');
 const analysisRoutes = require('./routes/analysisRoutes');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -36,11 +36,12 @@ app.use(csrfOriginCheck);
 // Always answers 200 while the backend runs, so hosting health checks pass.
 // "analysis" tells the website whether checks can run right now.
 app.get('/api/health', async (req, res) => {
+  const [database, analysis] = await Promise.all([dbHealth(), aiHealth()]);
   res.json({
     status: 'ok',
     service: 'cyberrakshak-backend',
-    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-    analysis: await aiHealth(),
+    database,
+    analysis,
     time: new Date().toISOString(),
   });
 });

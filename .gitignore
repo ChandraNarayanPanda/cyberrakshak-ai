@@ -15,3 +15,6 @@ test-qr/
 *.code-workspace
 
 design-assets/
+
+# Local development database (npm run db:local)
+backend/.local-db/

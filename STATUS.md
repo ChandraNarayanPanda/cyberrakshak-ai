@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-03 (project finished; ready to deploy). Honest list. "Tested" means an automated test or a manual run was done.
+Last updated: 2026-12-11 (database moved from MongoDB to PostgreSQL / Supabase). Honest list. "Tested" means an automated test or a manual run was done.
 
 ## Implemented
 
@@ -9,6 +9,7 @@ Last updated: 2026-12-03 (project finished; ready to deploy). Honest list. "Test
 - Accounts: register, login, logout, HTTP-only cookie, bcrypt, email verification, password reset, lockout, password policy, change password, sign out everywhere.
 - Privacy Center, My Reports, Dashboard, PDF download, feedback, Cyber Awareness Hub and quiz, Emergency Response Center, Community Watch with moderation, Admin dashboard, rule-based Rakshak chatbot.
 - Private shared key between backend and AI service (`AI_INTERNAL_KEY`). AI service answers 401 without it; in production with no key it refuses everything; `/docs` is off in production. Tested (pytest + manual run).
+- Database: PostgreSQL via `pg` (Supabase in production; `npm run db:local` in development, no Docker). Tables are created on start in a private schema `cyberrakshak` with row-level security on. Expired results, feedback and email links are deleted hourly and never shown. Tested: 23 end-to-end database tests against a real Postgres engine (`backend/tests/db.test.js`) plus a manual run of the real app. NOT TESTED against a real Supabase project.
 - Backend: request IDs, JSON logs without bodies/query strings/secrets, safe error handler. Tested (backend tests).
 - `scripts/check-secrets.js` and `scripts/check-all.js` (npm audit now covers dev packages too).
 - Step 26: Privacy Policy (`/privacy`) and Terms of Use (`/terms`), both marked **Draft**, linked in the footer and on Sign up.
@@ -69,10 +70,10 @@ Last updated: 2026-12-03 (project finished; ready to deploy). Honest list. "Test
 
 ## Waiting for credentials or your action
 
-- **Rotate the MongoDB Atlas password.** An old version of `backend/.env.example` contained the real database password. It is still in old Git commits (never pushed, no remote).
-- **Create a production database user** with only `readWrite` on `cyberrakshak`. Today's user has `atlasAdmin` (`check-db.js` reports FAIL).
+- **Create the Supabase project** and set `DATABASE_URL` (Session pooler string) and, optionally, `DATABASE_CA_CERT` on Render. See docs/deployment.md Step 2.
+- **Delete the old MongoDB Atlas user or cluster.** It is no longer used.
+- Existing data in MongoDB Atlas was **not** copied to Supabase (only test data existed).
 - Real email sending (SMTP provider with a verified sender domain). Required in production.
-- Development now uses a local MongoDB in Docker (`cyberrakshak-mongo`), because Atlas kept blocking this computer's changing IP. Atlas is still the plan for production.
 - Choose an email provider (verified sender domain).
 - `frontend/vercel.json` points at `https://cyberrakshak-backend.onrender.com`; change it if Render gives a different address.
 - Google Safe Browsing key (optional, non-commercial only).

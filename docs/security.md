@@ -38,7 +38,7 @@ This page lists what we protect against, how, and what is **not** done yet. It i
 
 ## Known gaps (not fixed yet)
 
-1. **Old database password in Git history.** `backend/.env.example` once held the real Atlas password (commits `e31a8ae`, `ff11169`). The repository has never been pushed. **Rotate the password** before pushing anywhere.
+1. **Old MongoDB Atlas password.** An early version of `backend/.env.example` held the real Atlas password. The project no longer uses Atlas: **delete that Atlas user (or the cluster)**. `node scripts/check-secrets.js --history` finds nothing in the current Git history.
 2. **Client IP behind two proxies is not verified.** `trust proxy` is set (default 1 hop in production, configurable with `TRUST_PROXY`, never `true`). Whether 1 or 2 is right for Vercel + Render must be checked on the real hosts (Step 29). See docs/deployment.md.
 3. **The website's CSP is report-only.** All other security headers are enforced. Switch the CSP to enforcing after a week without reports.
 4. **Rate limits live in memory.** They reset on restart and are not shared between several server copies.
@@ -47,11 +47,11 @@ This page lists what we protect against, how, and what is **not** done yet. It i
 7. **The community lookup** tells anyone whether approved reports exist for an exact phone number, UPI ID or email (30 per minute per IP).
 8. **No two-factor login, no list of signed-in devices, no leaked-password check.**
 9. **Changing `COMMUNITY_HASH_KEY` breaks matching** of existing community reports. There is no key-rotation plan.
-10. **No backups** on the MongoDB Atlas free tier.
+10. **No downloadable backups** on the Supabase free tier, and a free project is paused after 7 days without activity.
 11. **Audit log and community reports have no automatic deletion.**
 12. **The AI service is open in development if no key is set** (it prints a warning). Production refuses to run without one.
-13. **The production database user has too many rights today** (`atlasAdmin`). A `readWrite`-only user on `cyberrakshak` must be created before launch (`node backend/scripts/check-db.js` checks this).
-14. **Atlas must allow `0.0.0.0/0`** on free Render plans (no fixed outgoing IP). The least-privilege user and a strong password are the protection.
+13. **The backend connects as Supabase's `postgres` role**, which owns the tables. The tables are in a private schema with row-level security on, so Supabase's public API roles (`anon`, `authenticated`) cannot read them (`node backend/scripts/check-db.js` checks this). The project's API keys are never used and must not be shared.
+14. **The database is reachable from the internet** (Render's free plan has no fixed outgoing IP). A long generated database password and TLS are the protection. Set `DATABASE_CA_CERT` so the server certificate is verified too.
 15. **Free hosting sleeps.** The first check after a quiet period can take about a minute (the site says checks are unavailable meanwhile, never "safe").
 16. **Hindi or Odia written in English letters** is checked with English rules and may get a calm label.
 
