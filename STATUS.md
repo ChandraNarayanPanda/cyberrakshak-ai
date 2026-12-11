@@ -75,7 +75,7 @@ Last updated: 2026-12-11 (database moved from MongoDB to PostgreSQL / Supabase).
 - Existing data in MongoDB Atlas was **not** copied to Supabase (only test data existed).
 - Real email sending (SMTP provider with a verified sender domain). Required in production.
 - Choose an email provider (verified sender domain).
-- `frontend/vercel.json` points at `https://cyberrakshak-backend.onrender.com`; change it if Render gives a different address.
+- `frontend/vercel.json` points at `https://cyberrakshak-backend-v8xz.onrender.com` (the `cyberrakshak-backend` name was taken on Render); change it if Render gives a different address.
 - Google Safe Browsing key (optional, non-commercial only).
 
 ## Not built yet
