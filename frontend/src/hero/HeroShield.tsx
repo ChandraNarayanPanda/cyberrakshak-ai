@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '@fontsource/orbitron/700.css'
-import BackendStatus from '../components/BackendStatus'
 import ShieldFallback from './ShieldFallback'
 
 type Mode = 'loading' | 'live' | 'fallback'
@@ -96,16 +95,16 @@ export default function HeroShield() {
           id="hero-title"
           className="font-orbitron text-[clamp(1.45rem,7.4vw,3.75rem)] font-bold uppercase tracking-[0.06em] text-white sm:tracking-[0.12em] [text-shadow:0_0_18px_rgba(0,229,255,0.65),0_0_42px_rgba(0,229,255,0.35)]"
         >
-          CyberRakshyak
+          CyberRakshak
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 sm:text-xl">Your Shield Against Spam &amp; Fraud</p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
-            to="/analyze?mode=link"
+            to="/analyze"
             className="rounded-lg bg-[#00E5FF] px-6 py-3 font-semibold text-[#050A18] shadow-lg shadow-cyan-500/30 transition hover:bg-[#5ff0ff]"
           >
-            Check a Link / Number
+            Check a message or link
           </Link>
           <a
             href="#features"
@@ -116,7 +115,10 @@ export default function HeroShield() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-          <BackendStatus />
+          <span className="inline-flex items-center gap-2 text-cyan-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+            Free · no sign-up · checks run on your device
+          </span>
           <Link to="/emergency" className="text-slate-300 underline underline-offset-4 hover:text-white">
             I think I was scammed
           </Link>

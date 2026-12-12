@@ -16,5 +16,9 @@ test-qr/
 
 design-assets/
 
-# Local development database (npm run db:local)
-backend/.local-db/
+# Local files left over from the earlier full-stack version
+backend/
+ai-service/
+
+# OCR engine files, copied from node_modules by frontend/scripts/copy-ocr.mjs
+frontend/public/ocr/

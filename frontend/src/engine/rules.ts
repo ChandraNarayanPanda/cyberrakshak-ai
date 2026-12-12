@@ -1,0 +1,203 @@
+import type { Rule } from './types'
+
+// Warning-sign rules for messages. Each rule shows its evidence and an explanation.
+// Patterns are matched against normalised text (see normalize.ts).
+export const TEXT_RULES: Rule[] = [
+  {
+    id: "credential_request",
+    title: "Asks for an OTP, PIN, password or CVV",
+    category: "payment_scam",
+    severity: "high",
+    patterns: [
+      /\b(?:share|send|give|tell|provide|enter|confirm|verify|forward|read out)\b[^.\n]{0,40}?\b(?:otp|one[- ]time[- ]password|upi[- ]pin|atm[- ]pin|pin(?![- ]?code)|password|cvv|passcode|recovery code)\b/gi,
+    ],
+    explanation: "Real banks and services never ask you to share OTPs, PINs, passwords or CVV codes.",
+    advice: "Never share OTPs, PINs, passwords or CVV with anyone, even someone claiming to be from your bank.",
+    skipIfNegated: true,
+  },
+  {
+    id: "upfront_fee",
+    title: "Asks for an upfront fee or deposit",
+    category: "job_scam",
+    severity: "high",
+    patterns: [
+      /\b(?:registration|processing|security|training|joining|onboarding|verification|refundable|kit)\s+(?:fee|fees|deposit|charges?|amount)\b/gi,
+    ],
+    explanation: "Genuine employers do not charge candidates to apply, train or join. Upfront fees are a classic advance-fee scam sign.",
+    advice: "Do not pay. Confirm the offer through the company's official website or HR contact that you find yourself.",
+  },
+  {
+    id: "guaranteed_returns",
+    title: "Promises guaranteed or unrealistic returns",
+    category: "investment_scam",
+    severity: "high",
+    patterns: [
+      /\b(?:guaranteed|assured|fixed|risk[- ]free)\s+(?:returns?|profits?|income|earnings?)\b/gi,
+      /\bdouble your (?:money|investment)\b/gi,
+      /\b\d+\s?%\s*(?:daily|weekly)\s+(?:returns?|profits?)\b/gi,
+    ],
+    explanation: "No legitimate investment can guarantee high returns without risk.",
+    advice: "Do not invest. Check whether the platform is registered with a regulator such as SEBI, using the regulator's own website.",
+  },
+  {
+    id: "remote_access_app",
+    title: "Asks you to install a remote-access app",
+    category: "impersonation",
+    severity: "high",
+    patterns: [
+      /\b(?:install|download|open)\b[^.\n]{0,40}\b(?:anydesk|teamviewer|quicksupport|rustdesk|ultraviewer|remote (?:access|desktop|support)(?: app| software| tool)?)\b/gi,
+    ],
+    explanation: "Scammers use remote-access apps to see your screen and take control of banking apps.",
+    advice: "Do not install it. If you already did, uninstall it, disconnect from the internet, and call your bank.",
+    skipIfNegated: true,
+  },
+  {
+    id: "arrest_threat",
+    title: "Threatens arrest or legal action",
+    category: "impersonation",
+    severity: "high",
+    patterns: [
+      /\b(?:digital arrest|arrest warrant|you (?:will|are going to) be arrested|legal action (?:will|shall) be taken)\b/gi,
+      /\b(?:fir|case) (?:will be )?(?:filed|registered) against you\b/gi,
+    ],
+    explanation: "Police and agencies do not demand money or personal details over calls or messages, and there is no such thing as a legal 'digital arrest'.",
+    advice: "Hang up or stop replying. Contact your local police station directly, or call 1930 in India if you feel threatened.",
+  },
+  {
+    id: "qr_to_receive_money",
+    title: "Asks you to scan a QR code to receive money",
+    category: "payment_scam",
+    severity: "high",
+    patterns: [
+      /\bscan\b[^.\n]{0,30}\b(?:qr|code)\b[^.\n]{0,50}\b(?:receive|get|refund|claim|credit)\b/gi,
+    ],
+    explanation: "You never need to scan a QR code or enter a PIN to receive money. Scanning authorizes a payment out of your account.",
+    advice: "Do not scan. Money is received without any action from you.",
+  },
+  {
+    id: "account_threat",
+    title: "Warns that an account or KYC will be blocked",
+    category: "phishing",
+    severity: "medium",
+    patterns: [
+      /\b(?:account|card|sim|kyc|number)\b[^.\n]{0,30}\b(?:blocked|suspended|deactivated|frozen|closed|expired|expires)\b/gi,
+      /\bkyc\b[^.\n]{0,30}\b(?:update|pending|expired|verification)\b/gi,
+    ],
+    explanation: "Fake blocking or KYC warnings create panic so you click a link or share details.",
+    advice: "Open your bank's official app or website by typing the address yourself, and check there.",
+  },
+  {
+    id: "suspicious_link",
+    title: "Contains a shortened or IP-address link",
+    category: "phishing",
+    severity: "medium",
+    patterns: [
+      /\b(?:https?:\/\/)?(?:bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|is\.gd|shorturl\.at|t\.ly)\/\S+/gi,
+      /https?:\/\/\d{1,3}(?:\.\d{1,3}){3}\S*/gi,
+    ],
+    explanation: "Shortened links hide where they lead, and raw IP-address links are unusual for real companies. This link has NOT been checked yet.",
+    advice: "Do not open the link. Check it with the link checker, or go to the official website directly.",
+  },
+  {
+    id: "unrealistic_earnings",
+    title: "Promises very high earnings for easy work",
+    category: "job_scam",
+    severity: "medium",
+    patterns: [
+      /\b(?:earn|make)\b[^.\n]{0,25}(?:\u20b9|rs\.?|inr|\$)\s?\d[\d,]{2,}\s*(?:\/|per|a|every)?\s*(?:day|daily|week|weekly|hour)\b/gi,
+    ],
+    explanation: "Very high pay for little work is a common lure in fake job and task scams. High pay alone does not prove a scam, so look at other signs too.",
+    advice: "Check the company independently on its official website and on LinkedIn before sharing anything.",
+  },
+  {
+    id: "task_scam",
+    title: "Pays you to like, rate or review things",
+    category: "task_scam",
+    severity: "medium",
+    patterns: [
+      /\b(?:like|subscribe|rate|review|follow)\b[^.\n]{0,40}\b(?:earn|get paid|commission|per task)\b/gi,
+    ],
+    explanation: "Task scams pay small amounts at first, then ask you to deposit money to unlock bigger earnings.",
+    advice: "Never deposit money to unlock earnings. Stop the task and leave the group.",
+  },
+  {
+    id: "sensitive_documents",
+    title: "Asks for identity or card documents",
+    category: "job_scam",
+    severity: "medium",
+    patterns: [
+      /\b(?:send|share|upload|submit|provide)\b[^.\n]{0,40}\b(?:aadhaar|aadhar|pan card|passport|bank statement|selfie|debit card|credit card|card number)\b/gi,
+    ],
+    explanation: "Real employers collect ID documents only after a verified offer, through official channels. This sign matters most together with others.",
+    advice: "Do not send documents until you have verified the company and recruiter independently.",
+    skipIfNegated: true,
+  },
+  {
+    id: "urgency_pressure",
+    title: "Uses urgency or time pressure",
+    category: "other",
+    severity: "low",
+    patterns: [
+      /\b(?:urgent(?:ly)?|immediately|right now|last chance|act now|today only|within\s+\d+\s*(?:hours?|hrs?|minutes?|mins?))\b/gi,
+    ],
+    explanation: "Scammers rush you so you cannot think or check. Urgency is common in honest messages too, so it counts for little on its own.",
+    advice: "Take a pause. A real organization will still be there after you verify.",
+  },
+]
+
+export const JOB_RULES: Rule[] = [
+  {
+    id: "job_payment_request",
+    title: "Asks you to pay a specific amount",
+    category: "job_scam",
+    severity: "high",
+    patterns: [/\b(?:pay|deposit|transfer|send)\s+(?:us\s+|the\s+|an?\s+)?(?:amount\s+of\s+)?(?:\u20b9|rs\.?|inr)\s?\d/gi],
+    explanation: "Genuine employers do not ask candidates to send money. A payment request before or after an offer is the clearest sign of a job scam.",
+    advice: "Do not pay. Verify the offer with the company's official HR contact first.",
+  },
+  {
+    id: "cheque_overpayment",
+    title: "Mentions a cheque you should deposit and pass on",
+    category: "job_scam",
+    severity: "high",
+    patterns: [/\b(?:cheque|check)\b[^.\n]{0,60}\b(?:deposit|cash|send back|forward|transfer|remaining)\b/gi],
+    explanation: "In cheque scams you deposit a fake cheque and send part of the money back. The cheque bounces later and you lose your own money.",
+    advice: "Do not deposit the cheque or send any money. Talk to your bank.",
+  },
+  {
+    id: "messaging_app_interview",
+    title: "Interview or hiring happens only on Telegram or WhatsApp",
+    category: "job_scam",
+    severity: "medium",
+    patterns: [/\b(?:interview|hr|recruit\w*|hiring|screening|onboarding)\b[^.\n]{0,60}\b(?:telegram|whatsapp|signal)\b|\b(?:telegram|whatsapp)\b[^.\n]{0,40}\b(?:interview|hr|join|apply|onboarding)\b/gi],
+    explanation: "Real companies usually interview by email-scheduled video calls or in person. Some honest small firms use WhatsApp, but fake offers lean on it heavily.",
+    advice: "Ask for an interview on the company's official video platform or in person.",
+  },
+  {
+    id: "guaranteed_selection",
+    title: "Promises a job or selection without a real interview",
+    category: "job_scam",
+    severity: "medium",
+    patterns: [/\b(?:no interview|without (?:an |any )?interview|directly selected|instantly? (?:selected|hired)|100\s?% (?:selection|placement|job)|guaranteed (?:job|placement|selection))\b/gi],
+    explanation: "No genuine employer can guarantee a job without assessing you.",
+    advice: "Be cautious. Verify that the company really has this opening.",
+  },
+  {
+    id: "equipment_purchase",
+    title: "Asks you to buy equipment or a kit yourself",
+    category: "job_scam",
+    severity: "medium",
+    patterns: [/\b(?:buy|purchase|pay for)\b[^.\n]{0,30}\b(?:laptop|equipment|software|id card|uniform|kit|device)\b/gi],
+    explanation: "Fake employers often ask you to buy equipment from a specific seller, then disappear. Some honest firms reimburse purchases, so check this carefully.",
+    advice: "Do not buy anything before the job is verified, and never from a seller the recruiter names.",
+  },
+  {
+    id: "no_skills_needed",
+    title: "Says no experience or skills are needed",
+    category: "job_scam",
+    severity: "low",
+    patterns: [/\bno (?:experience|skills?|qualifications?)\s+(?:is |are )?(?:needed|required|necessary)\b/gi],
+    explanation: "Entry-level roles exist, so this alone means little. It matters when combined with high pay or fee requests.",
+    advice: "Judge it together with the other signs.",
+  },
+]

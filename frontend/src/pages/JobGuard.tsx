@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { analyzeJob, type AnalysisResult, type JobExtras } from '../services/api'
+import type { JobExtras } from '../engine/types'
+import { analyzeJob, type AnalysisResult } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
 
 const EXAMPLE = {
@@ -19,8 +20,6 @@ export default function JobGuard() {
   const [email, setEmail] = useState('')
   const [link, setLink] = useState('')
   const [text, setText] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<(AnalysisResult & JobExtras) | null>(null)
 
   function loadExample() {
@@ -30,29 +29,11 @@ export default function JobGuard() {
     setLink(EXAMPLE.link)
     setText(EXAMPLE.text)
     setResult(null)
-    setError(null)
   }
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setResult(null)
-    try {
-      setResult(
-        await analyzeJob({
-          description: text,
-          company_name: company.trim() || undefined,
-          job_title: title.trim() || undefined,
-          recruiter_email: email.trim() || undefined,
-          job_url: link.trim() || undefined,
-        }),
-      )
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
-    } finally {
-      setLoading(false)
-    }
+    setResult(analyzeJob({ description: text, company_name: company, job_title: title, recruiter_email: email, job_url: link }))
   }
 
   return (
@@ -88,24 +69,18 @@ export default function JobGuard() {
         <div className="mt-1 text-right text-xs text-slate-500">{text.length} / 5000</div>
 
         <p className="mt-2 text-xs text-slate-500">
-          We never open the link, and we do not look up the company. Please don't paste Aadhaar, PAN, bank or card numbers. We keep only a short result summary (it can include the email domain or link address), deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days).
+          We never open the link, and we do not look up the company. Please don't paste Aadhaar, PAN, bank or card numbers. Only a short result summary is saved, in this browser.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">
-          <button type="submit" disabled={loading || text.trim().length < 15} className="rounded-md bg-electric px-5 py-2.5 font-medium hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
-            {loading ? 'Checking…' : 'Check this offer'}
+          <button type="submit" disabled={text.trim().length < 15} className="rounded-md bg-electric px-5 py-2.5 font-medium hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
+            Check this offer
           </button>
           <button type="button" onClick={loadExample} className="rounded-md border border-white/20 px-4 py-2.5 text-sm hover:border-cyan-glow hover:text-cyan-glow">
             Load a fake example
           </button>
         </div>
       </form>
-
-      {error && (
-        <div role="alert" className="mt-6 rounded-md border border-red-500 bg-red-500/10 p-4 text-sm text-red-300">
-          {error} No result was produced, so please do not assume the offer is genuine.
-        </div>
-      )}
 
       {result && <AnalysisReport result={result} />}
     </section>

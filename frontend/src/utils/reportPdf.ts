@@ -1,17 +1,16 @@
-import type { AnalysisResult, DecodedItem, JobExtras, ScreenshotExtras, UrlExtras } from '../services/api'
+import type { JobExtras, QrExtras, RiskLabel, ScreenshotExtras, UrlExtras } from '../engine/types'
+import type { AnalysisResult } from '../services/api'
 
-export type ReportData = AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> & Partial<ScreenshotExtras> & { decoded?: DecodedItem[] }
+export type ReportData = AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> & Partial<ScreenshotExtras> & Partial<QrExtras>
 
-const LABEL_TEXT: Record<AnalysisResult['risk_label'], string> = {
-  flagged_unsafe: 'Flagged by Google Safe Browsing',
+const LABEL_TEXT: Record<RiskLabel, string> = {
   high_concern: 'High concern',
   caution: 'Caution',
   no_significant_indicators: 'No significant indicators found',
   unable_to_determine: 'Unable to determine',
 }
 
-const LABEL_COLOR: Record<AnalysisResult['risk_label'], [number, number, number]> = {
-  flagged_unsafe: [185, 28, 28],
+const LABEL_COLOR: Record<RiskLabel, [number, number, number]> = {
   high_concern: [220, 38, 38],
   caution: [217, 119, 6],
   no_significant_indicators: [8, 145, 178],
@@ -116,16 +115,6 @@ export async function downloadReportPdf(result: ReportData, includeDetails: bool
     write(`Possible categories: ${result.categories.join(', ').replace(/_/g, ' ')}`, 9.5, false, [71, 85, 105], 0, 2)
   }
 
-  const rep = result.reputation
-  if (rep && rep.status !== 'not_requested') {
-    heading('Reputation check')
-    write(`${rep.provider}: ${rep.status === 'match' ? 'Listed' : rep.status === 'no_match' ? 'Not listed' : 'Not checked'}`, 10, true, [30, 41, 59], 0, 0.8)
-    write(rep.detail, 10, false, [30, 41, 59], 0, 0.8)
-    if (rep.checked_at) write(`Checked: ${new Date(rep.checked_at).toLocaleString()}. Reputation can change quickly.`, 9, false, [100, 116, 139], 0, 1)
-    if (rep.status === 'match') write('Advisory provided by Google. https://developers.google.com/safe-browsing/v4/advisory', 9, false, [100, 116, 139], 0, 1)
-    write("Google's protection is not perfect: some unsafe sites are not listed, and some safe sites may be listed by mistake.", 9, false, [100, 116, 139], 0, 2)
-  }
-
   if (result.checks && result.checks.length > 0) {
     heading('Checks performed')
     result.checks.forEach((ch) => {
@@ -181,7 +170,7 @@ export async function downloadReportPdf(result: ReportData, includeDetails: bool
 
   heading('Limitations and privacy')
   write(result.limitations, 9.5, false, [51, 65, 85], 0, 1.5)
-  write('Privacy: this PDF was created in your browser. The full original message or image is not stored by CyberRakshak AI. Only a short result summary (with the matched phrases) is kept, and it is deleted automatically after your retention period.', 9.5, false, [51, 65, 85], 0, 1)
+  write('Privacy: this PDF and the check itself were made on your device. CyberRakshak AI does not store the original message or image.', 9.5, false, [51, 65, 85], 0, 1)
   if (!includeDetails) {
     write('Details you entered or that were read from your image (such as job details, image text or QR contents) were left out of this report.', 9.5, false, [51, 65, 85], 0, 1)
   }

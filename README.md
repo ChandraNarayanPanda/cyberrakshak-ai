@@ -1,155 +1,81 @@
 # CyberRakshak AI
 
-**Your Guardian in the Digital World.**
+**Your Guardian in the Digital World.** Live: https://cyberrakshak-ai-six.vercel.app
 
-CyberRakshak AI is a scam-protection web app for students and young people in India.
-It checks suspicious messages, links, job offers, QR codes and screenshots, shows the
-evidence behind every warning, and guides victims (helpline **1930**, **cybercrime.gov.in**).
+Students and young people in India lose money every day to fake KYC alerts, job offers that ask for a
+"registration fee", QR codes that "send" money, and "digital arrest" calls. Most people cannot tell in time.
 
-> The analyzers are **rule-based**. There is no trained machine-learning model yet.
+CyberRakshak AI checks the suspicious thing, shows the **exact words or link parts** that look wrong,
+and says what to do next. If money is already lost, it guides the victim to the helpline **1930** and
+**cybercrime.gov.in**.
+
+> The checks are **rule-based**. There is no trained machine-learning model.
 > "No significant indicators found" never means "safe".
 
-See [STATUS.md](STATUS.md) for what is finished and what is not.
+## What it does
 
-## Parts
-
-| Folder | What it is | Port |
-|---|---|---|
-| `frontend/` | React + TypeScript + Vite + Tailwind v4 | 5173 |
-| `backend/` | Node.js + Express + PostgreSQL (`pg`; Supabase in production) | 5000 |
-| `ai-service/` | Python FastAPI rule engines, QR (OpenCV), OCR (RapidOCR) | 8000 |
-
-The browser talks only to the backend. Only the backend talks to the AI service, using a
-private shared key (`AI_INTERNAL_KEY`, sent in the `X-Internal-Key` header).
-
-## Setup on Windows (PowerShell)
-
-Needs: Node.js 22 or newer, Python 3.13, Git. A Supabase project is only needed for production.
-
-### Database for development (local PostgreSQL, no Docker)
-
-```powershell
-cd C:\CyberRakshak\backend; npm run db:local
-```
-
-This runs a real PostgreSQL engine (PGlite) inside Node. In `backend/.env` set `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54329/postgres` and `DATABASE_POOL_MAX=1`. It only listens on this computer. The data stays in `backend/.local-db/` across restarts. The backend creates the tables itself on start. `scripts/start-all.ps1` starts the local database automatically when `backend/.env` points to it.
-
-```powershell
-cd C:\CyberRakshak\backend;   npm install
-cd C:\CyberRakshak\frontend;  npm install
-cd C:\CyberRakshak\ai-service
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-deps --require-hashes -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # tests and audits
-```
-
-Copy each example file and fill in your own values. Never commit the real `.env` files.
-
-```powershell
-Copy-Item C:\CyberRakshak\backend\.env.example    C:\CyberRakshak\backend\.env
-Copy-Item C:\CyberRakshak\ai-service\.env.example C:\CyberRakshak\ai-service\.env
-Copy-Item C:\CyberRakshak\frontend\.env.example   C:\CyberRakshak\frontend\.env
-```
-
-Make a random key (run it once per key):
-
-```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### Environment variables
-
-| File | Variable | Required | Meaning |
-|---|---|---|---|
-| backend/.env | `DATABASE_URL` | yes | Development: `postgresql://postgres:postgres@127.0.0.1:54329/postgres` (`npm run db:local`). Production: Supabase **Session pooler** connection string |
-| backend/.env | `DATABASE_POOL_MAX` | dev only | `1` for the local database. Leave unset in production (default 5) |
-| backend/.env | `DATABASE_CA_CERT` | recommended in production | Supabase CA certificate (PEM), so the database certificate is verified |
-| backend/.env | `JWT_SECRET` | yes | 32+ random characters, signs the login cookie |
-| backend/.env | `COMMUNITY_HASH_KEY` | yes | 32+ random characters, hashes phone/UPI/email in community reports |
-| backend/.env | `AI_INTERNAL_KEY` | yes (prod) | Shared key, **same value** as in ai-service/.env |
-| backend/.env | `AI_SERVICE_URL` | no | Default `http://localhost:8000` |
-| backend/.env | `CLIENT_ORIGIN` | no | Default `http://localhost:5173`. Exact site address, used by CORS and the CSRF check |
-| backend/.env | `NODE_ENV` | no | `development` or `production`. In production the server refuses to start with missing or weak settings |
-| backend/.env | `TRUST_PROXY` | no | Number of proxies in front of the backend (default 1 in production). See docs/deployment.md |
-| backend/.env | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | no (dev) | Real email. Empty in development: emails are printed in the backend terminal |
-| ai-service/.env | `AI_INTERNAL_KEY` | yes (prod) | Same value as in backend/.env |
-| ai-service/.env | `APP_ENV` | no | `production` turns off `/docs` and refuses all requests without a key |
-| ai-service/.env | `GOOGLE_SAFE_BROWSING_KEY` | no | Optional link reputation check. Non-commercial use only |
-| frontend/.env | `VITE_API_URL` | no | Default `http://localhost:5000` |
-
-## Run
-
-Open three PowerShell windows:
-
-```powershell
-cd C:\CyberRakshak\ai-service; .\.venv\Scripts\Activate.ps1; uvicorn app.main:app --port 8000
-cd C:\CyberRakshak\backend;    npm run dev        # restarts by itself when you save a file (node --watch)
-cd C:\CyberRakshak\frontend;   npm run dev
-```
-
-Then open http://localhost:5173.
-
-If the backend says **`database_connection_failed`**:
-- Local database: start it with `npm run db:local` in `backend/`.
-- Supabase: use the **Session pooler** string (not "Direct connection"), check the password, and restore the project in the dashboard if it was paused.
-
-Make an admin (command line only): `node backend/scripts/make-admin.js you@example.com`
-
-## Test
-
-```powershell
-cd C:\CyberRakshak
-node scripts/check-all.js              # everything: secrets, tests, build, lint, audits
-node scripts/check-all.js --no-audit   # without the internet-based audits
-node scripts/check-secrets.js          # before every commit
-node scripts/check-secrets.js --history  # also scans old commits
-```
-
-Backend tests only: `cd backend; npm test`. AI tests only: `cd ai-service; .\.venv\Scripts\python.exe -m pytest -q`.
-
-What `check-all` runs:
-
-| Check | What it proves |
+| Tool | What you get |
 |---|---|
-| Secret scan | no passwords or keys in files Git would commit |
-| Backend tests | health, headers, CSRF, error handling, AI client, validation, no fetching of submitted links |
-| AI service tests | every analyzer, the shared key, the example on the landing page |
-| Untrusted-input tests | prompt injection, no network calls, nothing executed, huge and odd input |
-| Evaluation suite | `docs/model-evaluation.md` matches the current engine |
-| Frontend build | TypeScript check and production build |
-| Lint, npm audit, pip-audit | code style and known package vulnerabilities |
+| Scam Detection | Warning signs in an SMS, email or WhatsApp message, with evidence |
+| LinkShield | Lookalike brands, short links, IP addresses and other tricks. The link is never opened |
+| JobGuard AI | Checks an offer's wording, recruiter email and link, plus a checklist to verify the company |
+| QR Safety Checker | Reads a QR code from the camera or a photo and shows what it really does |
+| Screenshot Analyzer | Reads the text in a chat screenshot (OCR), hides sensitive numbers, then checks it |
+| Scam Watch | Checks phone numbers, UPI IDs, emails and websites, keeps a watchlist, drafts a complaint |
+| Emergency, Awareness Hub, Quiz, Rakshak chat | Step-by-step help, 8 guides, a safety quiz and a built-in guide |
+| Dashboard, My Reports, Privacy Center | Private history that deletes itself, backup and restore, PDF reports |
 
-### Evaluation (synthetic data)
+## How it works
 
-```powershell
-cd C:\CyberRakshak\ai-service
-.\.venv\Scripts\python.exe -m evaluation.run          # print results, rewrite docs/model-evaluation.md
-.\.venv\Scripts\python.exe -m evaluation.run --check  # only check the file is up to date
+Everything runs in the browser. Messages, images and links are never uploaded, and the site makes no
+requests to other servers.
+
+```
+frontend/src
+  engine/    the scam checks: pure functions, no browser code
+  media/     reads QR codes (jsQR) and screenshot text (Tesseract) on the device
+  store/     accounts, reports, watchlist and settings in localStorage
+  services/  api.ts: run a check and save its summary
+  pages/, components/, layouts/   React + TypeScript + Tailwind
 ```
 
-Results on synthetic data are **not** real-world accuracy. See [docs/model-evaluation.md](docs/model-evaluation.md).
+- **One sign is not enough.** Each sign is high, medium or low. "High concern" needs at least two signs.
+- **Accounts** exist only in the browser where they were made. Passwords and recovery codes are stored as
+  PBKDF2 hashes, and 8 wrong tries lock the account for 15 minutes. This separates people who share a
+  browser; it does not encrypt their data.
+- **Privacy:** only a short summary of each result is saved, for 7, 30 or 90 days. Long numbers are masked.
+- **Security:** `frontend/vercel.json` sets a strict Content-Security-Policy and other security headers.
 
-After changing the rules, also run `.\.venv\Scripts\python.exe -m tools.make_examples` (the landing-page example).
+An earlier version had a Node.js backend and a Python analysis service. They are in the Git history
+(commit `7197ce8`). The engine was ported from that service, and `tests/engine.parity.test.ts` checks that
+the original rules still give the same answers.
 
-## Documentation
+## Run it
 
-- [docs/architecture.md](docs/architecture.md): how the parts fit together (diagram)
-- [docs/api.md](docs/api.md): every endpoint, login, errors
-- [docs/security.md](docs/security.md): threats, controls and known gaps
-- [docs/privacy.md](docs/privacy.md): what is stored, for how long, third parties
-- [docs/model-evaluation.md](docs/model-evaluation.md): honest evaluation of the rule engines
-- [docs/deployment.md](docs/deployment.md): hosting plan (not deployed yet)
-- [STATUS.md](STATUS.md): what is done, partial, waiting, not built
+Needs Node.js 22 or newer.
 
-## Deploy
+```powershell
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+```
 
-Ready to deploy, all on free tiers: **website on Vercel**, **backend and AI service on Render**, **database on Supabase (PostgreSQL)**. Vercel cannot run the backend server or the AI service (the AI image with OpenCV and OCR models is about 730 MB).
+```powershell
+npm test         # engine, storage and accounts
+npm run lint
+npm run build
+node ../scripts/check-secrets.js   # before every commit
+```
 
-Follow [docs/deployment.md](docs/deployment.md): GitHub → Supabase → Render (one-click Blueprint) → Vercel → smoke test.
+Vercel builds and publishes every push to `main` (root directory `frontend`, no environment variables).
 
-- `render.yaml`: Render Blueprint for the backend and the AI service (generates the secrets and shares the AI key).
-- `scripts/smoke-test.js`: checks the live site from outside (health, HTTPS, headers, a check, sign-up and cookie, CSRF, AI service locked).
-- `frontend/vercel.json`: SPA fallback, `/api` rewrite to the backend, security headers.
-- `ai-service/Dockerfile`: production image (non-root, health check, pinned and hashed packages).
-- `.github/workflows/check.yml`: runs `check-all` and builds the image on every push.
-- `node backend/scripts/check-db.js`: read-only check of the tables, indexes, row-level security, TLS, and that Supabase's API roles cannot read the data.
+## Limits
+
+- English only. Text mostly in another script gives "Unable to determine", never a calm result.
+- The rules can miss scams and can warn about honest messages, such as recruiters who use Gmail. The test
+  messages are made up, and the rules were tuned on them, so the test results are **not** real-world accuracy.
+- Links are not looked up in threat databases. A report links to Google Safe Browsing for a second opinion.
+
+## License
+
+See [LICENSE](LICENSE).

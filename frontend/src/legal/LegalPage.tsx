@@ -1,31 +1,22 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-// ---- Fill these in before launch (they are shown on the Privacy Policy and Terms) ----
-export const OPERATOR_NAME = '[Operator name: to be added before launch]'
-export const CONTACT_EMAIL = '[Contact email: to be added before launch]'
-export const GRIEVANCE_CONTACT = '[Grievance officer name and email: to be added before launch]'
-export const LEGAL_LAST_UPDATED = '3 December 2026'
-// ---------------------------------------------------------------------------------------
+export const LEGAL_LAST_UPDATED = '12 December 2026'
+
+export function ContactLink() {
+  return (
+    <a href="https://github.com/ChandraNarayanPanda/cyberrakshak-ai/issues" target="_blank" rel="noreferrer" className="text-cyan-glow underline">
+      the project's GitHub page
+    </a>
+  )
+}
 
 export type LegalSection = { id: string; title: string; body: ReactNode }
-
-export function Placeholder({ children }: { children: ReactNode }) {
-  return <mark className="rounded bg-amber-400/20 px-1 text-amber-100">{children}</mark>
-}
 
 export default function LegalPage({ title, intro, sections }: { title: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="legal-title">
-      <div role="note" className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-sm text-amber-100">
-        <p className="font-semibold">Draft: have a qualified person review before launch.</p>
-        <p className="mt-1">
-          This page was written to match how the app works today. It is not legal advice. Items marked like{' '}
-          <Placeholder>this</Placeholder> still need to be filled in.
-        </p>
-      </div>
-
-      <h1 id="legal-title" className="mt-8 text-3xl font-bold sm:text-4xl">{title}</h1>
+      <h1 id="legal-title" className="text-3xl font-bold sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-slate-400">Last updated: {LEGAL_LAST_UPDATED}</p>
       <div className="mt-4 space-y-3 text-slate-300">{intro}</div>
 

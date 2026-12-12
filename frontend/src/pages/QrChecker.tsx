@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import FilePreview from '../components/FilePreview'
-import { analyzeQr, type AnalysisResult, type DecodedItem } from '../services/api'
 import AnalysisReport from '../components/AnalysisReport'
+import QrCamera from '../components/QrCamera'
 import { Link } from 'react-router-dom'
 import QrScanArt from '../components/QrScanArt'
+import type { QrExtras } from '../engine/types'
+import { analyzeQrContents, analyzeQrImage, type AnalysisResult } from '../services/api'
+import { errorText } from '../utils/errorText'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp']
@@ -29,12 +32,21 @@ export default function QrChecker() {
   const [file, setFile] = useState<File | null>(null)
   const [receive, setReceive] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [camera, setCamera] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<(AnalysisResult & { decoded: DecodedItem[] }) | null>(null)
+  const [result, setResult] = useState<(AnalysisResult & QrExtras) | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  function onScan(contents: string) {
+    setCamera(false)
+    setError(null)
+    setFile(null)
+    setResult(analyzeQrContents([contents], receive))
+  }
+
   function accept(f: File | null) {
+    setCamera(false)
     setResult(null)
     setError(null)
     if (!f) {
@@ -84,9 +96,9 @@ export default function QrChecker() {
     setError(null)
     setResult(null)
     try {
-      setResult(await analyzeQr(file, receive))
+      setResult(await analyzeQrImage(file, receive))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setError(errorText(err))
     } finally {
       setLoading(false)
     }
@@ -99,7 +111,7 @@ export default function QrChecker() {
           <p className="text-sm text-cyan-glow">📱 QR Safety Checker</p>
           <h1 className="mt-1 text-3xl font-bold">Where does this QR code <span className="text-gradient">really lead?</span></h1>
           <p className="mt-2 text-slate-300">
-            Upload a photo or screenshot of a QR code. We read it and show what is inside before you scan, pay or open anything.
+            Point your camera at a QR code, or upload a photo or screenshot. See what is inside before you pay or open anything.
           </p>
         </div>
         <QrScanArt className="mx-auto h-auto w-full max-w-md" />
@@ -128,10 +140,15 @@ export default function QrChecker() {
           <label htmlFor="qr-file" className="inline-block cursor-pointer rounded-md bg-electric px-5 py-2.5 font-medium hover:bg-blue-500">
             Choose an image
           </label>
+          <button type="button" onClick={() => setCamera(true)} className="ml-3 rounded-md border border-white/20 px-5 py-2.5 font-medium hover:border-cyan-glow hover:text-cyan-glow">
+            📷 Use camera
+          </button>
           <p className="mt-3 text-sm text-slate-300">or drag and drop it here, or paste a screenshot with <kbd className="rounded bg-white/10 px-1.5">Ctrl</kbd> + <kbd className="rounded bg-white/10 px-1.5">V</kbd></p>
           <p className="mt-1 text-xs text-slate-500">PNG, JPEG or WEBP, up to 5 MB</p>
           {file && <p className="mt-3 text-sm text-cyan-glow">Selected: {file.name}</p>}
         </div>
+
+        {camera && <QrCamera onScan={onScan} onClose={() => setCamera(false)} />}
 
         {file && (
           <FilePreview file={file} alt="Preview of the image you selected" className="mx-auto mt-4 max-h-60 rounded-lg border border-white/10 object-contain" />
@@ -158,7 +175,7 @@ export default function QrChecker() {
         </div>
 
         <p className="mt-3 text-xs text-slate-500">
-          Your image is checked in memory and is not stored. We never open links or contact your bank. We keep only a short result summary (UPI IDs are partly hidden), deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days).
+          Your image and camera stay on your device. Nothing is uploaded, and we never open links or contact your bank.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -199,7 +216,7 @@ export default function QrChecker() {
                     )}
                     <p className="mt-3 text-xs text-slate-500">Shown as text only. Nothing was opened or paid.</p>
                     {d.kind === 'url' && (
-                      <Link to={`/analyze?link=${encodeURIComponent(d.raw)}`} className="mt-3 inline-block text-sm text-cyan-glow underline">Check this link in LinkShield (with the optional Google check) →</Link>
+                      <Link to={`/analyze?link=${encodeURIComponent(d.raw)}`} className="mt-3 inline-block text-sm text-cyan-glow underline">Check this link in LinkShield →</Link>
                     )}
                   </div>
                 ))}

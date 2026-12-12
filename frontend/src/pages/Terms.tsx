@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import LegalPage, { CONTACT_EMAIL, OPERATOR_NAME, Placeholder, type LegalSection } from '../legal/LegalPage'
+import LegalPage, { ContactLink, type LegalSection } from '../legal/LegalPage'
 
 const ul = 'list-disc space-y-1.5 pl-5'
 const strong = 'text-white'
@@ -11,7 +11,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          CyberRakshak AI is a free scam-awareness tool run by <Placeholder>{OPERATOR_NAME}</Placeholder>. It looks for common warning signs in
+          CyberRakshak AI is a free scam-awareness tool, built as an independent student project. It looks for common warning signs in
           messages, links, job offers, QR codes and screenshots, and shows you the evidence.
         </p>
         <p>
@@ -28,9 +28,8 @@ const SECTIONS: LegalSection[] = [
       <ul className={ul}>
         <li>A result is a <strong className={strong}>second opinion, not proof</strong>. The checks can miss real scams and can warn about honest messages.</li>
         <li>"No significant indicators found" <strong className={strong}>does not mean safe</strong>. It means our rules found nothing. They cannot know everything.</li>
-        <li>If a check fails or the service is down, no result is produced. Never treat an error as "safe".</li>
+        <li>If a check fails, no result is produced. Never treat an error as "safe".</li>
         <li>We do not say whether a company, person or website is real or fake. Always verify through official contact details you find yourself.</li>
-        <li>"Flagged by Google Safe Browsing" is Google's advisory. Google's lists are not perfect either.</li>
         <li>
           We are not the police, a bank or a lawyer. If you lost money, call your bank and <a href="tel:1930" className="text-cyan-glow underline">1930</a>, and
           report at <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer" className="text-cyan-glow underline">cybercrime.gov.in</a>.
@@ -45,25 +44,21 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>Please do not:</p>
         <ul className={ul}>
-          <li>Try to break, overload, scan or get around the security of the site, or call our analysis service directly.</li>
-          <li>Use automated tools to send large numbers of checks.</li>
+          <li>Try to break, overload or attack the site.</li>
           <li>Submit other people's private information (passwords, OTPs, ID numbers, bank details) when it is not needed for the check.</li>
           <li>Use the site to plan, test or improve a scam.</li>
-          <li>Create accounts with someone else's email address.</li>
         </ul>
-        <p>We may limit, suspend or delete accounts that break these rules.</p>
       </>
     ),
   },
   {
-    id: 'community',
-    title: 'Community Watch reports',
+    id: 'scam-watch',
+    title: 'Scam Watch and complaints',
     body: (
       <ul className={ul}>
-        <li>Only report something you honestly believe was used in a scam. Do not report someone to harass or punish them.</li>
-        <li>Do not put names, accusations or personal details in your note.</li>
-        <li>Moderators review every report and may reject or remove it. A report, even an approved one, is <strong className={strong}>not proof</strong> that anyone did anything wrong.</li>
-        <li>Anyone can ask for a correction or removal using the dispute option, or by writing to <Placeholder>{CONTACT_EMAIL}</Placeholder>.</li>
+        <li>Your watchlist is your own private note. Being on it is <strong className={strong}>not proof</strong> that anyone did anything wrong.</li>
+        <li>The complaint text is a draft. Check every detail before you send it, and report only what you honestly believe to be true.</li>
+        <li>We do not send complaints for you. Use the official portals linked on the page.</li>
       </ul>
     ),
   },
@@ -72,8 +67,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Your account',
     body: (
       <p>
-        Keep your password private and use one you do not use anywhere else. You are responsible for what is done with your account.
-        If you think someone else has used it, change your password and use "Sign out everywhere" on the <Link to="/security" className="text-cyan-glow underline">Security</Link> page.
+        Your account exists only in the browser where you created it. Keep your password and recovery code safe: without them, nobody can restore the account,
+        and clearing your browser data removes it. You can change both on the <Link to="/security" className="text-cyan-glow underline">Security</Link> page.
         You can delete your account at any time in the <Link to="/privacy-center" className="text-cyan-glow underline">Privacy Center</Link>.
       </p>
     ),
@@ -83,8 +78,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Third-party services and links',
     body: (
       <p>
-        The optional reputation check uses Google Safe Browsing. It is used for non-commercial purposes under Google's terms. Links to other
-        websites (such as cybercrime.gov.in) are for your convenience, and we are not responsible for their content.
+        Links to other websites (such as cybercrime.gov.in, Sanchar Saathi, Google or WhatsApp) are for your convenience. They have their own terms,
+        and we are not responsible for their content.
       </p>
     ),
   },
@@ -93,7 +88,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Availability and changes',
     body: (
       <p>
-        The site is provided free and "as is". It may be slow, offline, or changed at any time, especially while it runs on free hosting.
+        The site is provided free and "as is". It may be slow, offline, or changed at any time.
         We may add, change or remove features. When these terms change, we will update this page and its date.
       </p>
     ),
@@ -107,7 +102,6 @@ const SECTIONS: LegalSection[] = [
           You make your own decisions about messages, links, payments and job offers. To the extent the law allows, we are not responsible
           for losses that come from relying on a result, from a missed warning, or from the site being unavailable.
         </p>
-        <p><Placeholder>Reviewer: confirm this wording, the governing law and the place of jurisdiction.</Placeholder></p>
       </>
     ),
   },
@@ -119,7 +113,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: 'contact',
     title: 'Contact',
-    body: <p>Questions about these terms: <Placeholder>{CONTACT_EMAIL}</Placeholder></p>,
+    body: <p>Questions about these terms? Write on <ContactLink />. It is public, so please do not post personal details there.</p>,
   },
 ]
 

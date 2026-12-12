@@ -19,8 +19,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'How does the checking work? Is it real AI?',
     a: (
       <>
-        Today the checks use a fixed set of rules (engine rules-0.1.0) that look for known scam signs: requests for OTPs, threats to block
-        accounts, fees for jobs, lookalike links and more. <strong className="text-white">No machine-learning model has been trained yet.</strong>{' '}
+        The checks use a set of rules that look for known scam signs: requests for OTPs, threats to block accounts, "digital arrest" calls,
+        fees for jobs, lookalike links and more. <strong className="text-white">No machine-learning model has been trained yet.</strong>{' '}
         Every warning shows the exact words that triggered it.
       </>
     ),
@@ -29,26 +29,26 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Do you store what I paste?',
     a: (
       <>
-        We do not store the full message, image or link page. We save a short result summary, including a few short matched phrases
-        with long numbers hidden. If you are logged in, you can turn saving off. Details are in the{' '}
+        No. Checks run on your device, and your message, link or image is not uploaded to us. Your browser keeps a short result summary,
+        including a few short matched phrases with long numbers hidden, so you can look back at it. You can turn that off. Details are in the{' '}
         <Link to="/privacy" className="text-cyan-glow underline">Privacy Policy</Link>.
       </>
     ),
   },
   {
     q: 'Do you open the links I check?',
-    a: 'Never. We only read the text of the address. If you tick the optional Google Safe Browsing box, the link address is sent to Google, and nothing else.',
+    a: 'Never. We only read the text of the address. A link report also has a button that looks the website up on Google Safe Browsing. It opens on Google\'s site, and only if you click it.',
   },
   {
     q: 'Which languages work?',
     a: 'English only for now. If a message is mostly in Hindi, Odia or another non-English script, you will see "Unable to determine", not a calm result. Hindi written in English letters is checked with the English rules and may be missed. Hindi and Odia support is planned but not tested.',
   },
   {
-    q: 'What if the site says the service is unavailable?',
+    q: 'Can I see my history on another phone or computer?',
     a: (
       <>
-        Then no check ran and no result exists, so do not treat the message as safe. Free servers can take a minute to wake up. See{' '}
-        <Link to="/unavailable" className="text-cyan-glow underline">what you can do meanwhile</Link>.
+        Your account and history live in the browser where you created them. To move them, open the{' '}
+        <Link to="/privacy-center" className="text-cyan-glow underline">Privacy Center</Link>, download your data, and restore the file on the other device.
       </>
     ),
   },

@@ -1,6 +1,8 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import PasswordInput from '../components/PasswordInput'
 import { useAuth } from '../context/AuthContext'
+import { errorText } from '../utils/errorText'
 
 export default function Login() {
   const { login } = useAuth()
@@ -18,8 +20,7 @@ export default function Login() {
       await login(email, password)
       navigate('/dashboard')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
-    } finally {
+      setError(errorText(err))
       setLoading(false)
     }
   }
@@ -32,19 +33,15 @@ export default function Login() {
           <label htmlFor="email" className="block text-sm text-slate-300">Email</label>
           <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-md border border-slate-700 bg-navy-950 p-2.5 focus:border-cyan-400 focus:outline-none" />
         </div>
-        <div>
-          <label htmlFor="password" className="block text-sm text-slate-300">Password</label>
-          <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-md border border-slate-700 bg-navy-950 p-2.5 focus:border-cyan-400 focus:outline-none" />
-        </div>
+        <PasswordInput id="password" label="Password" value={password} onChange={setPassword} autoComplete="current-password" />
         {error && <p role="alert" className="rounded-md border border-red-500 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
         <button type="submit" disabled={loading} className="w-full rounded-md bg-electric py-2.5 font-medium hover:bg-blue-500 disabled:opacity-50">
           {loading ? 'Logging in…' : 'Log in'}
         </button>
         <p className="text-center text-sm"><Link to="/forgot-password" className="text-cyan-glow underline">Forgot password?</Link></p>
         <p className="text-center text-sm text-slate-400">New here? <Link to="/register" className="text-cyan-glow underline">Create an account</Link></p>
+        <p className="text-center text-xs text-slate-500">Log in on the device and browser where you created your account.</p>
       </form>
     </section>
   )
 }
-
-

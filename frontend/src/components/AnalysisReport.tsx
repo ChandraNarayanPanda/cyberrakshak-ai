@@ -1,15 +1,8 @@
-import type { AnalysisResult, JobExtras, Reputation, UrlExtras } from '../services/api'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import type { ReportData } from '../utils/reportPdf'
 import ReportActions from './ReportActions'
-
-const LABELS = {
-  flagged_unsafe: { text: 'Flagged by Google Safe Browsing', style: 'border-red-600 bg-red-600/15 text-red-200' },
-  high_concern: { text: 'High concern', style: 'border-red-500 bg-red-500/10 text-red-300' },
-  caution: { text: 'Caution', style: 'border-amber-500 bg-amber-500/10 text-amber-300' },
-  no_significant_indicators: { text: 'No significant indicators found', style: 'border-cyan-500 bg-cyan-500/10 text-cyan-300' },
-  unable_to_determine: { text: 'Unable to determine', style: 'border-slate-500 bg-slate-500/10 text-slate-300' },
-} as const
+import { RISK } from './riskLabels'
 
 const SEVERITY_STYLE = {
   high: 'bg-red-500/20 text-red-300',
@@ -23,54 +16,11 @@ const CHECK_STYLE = {
   not_checked: { icon: '○', text: 'Not checked', style: 'text-slate-400' },
 } as const
 
-const LEARN_MORE: Record<string, { label: string; href: string }> = {
-  SOCIAL_ENGINEERING: { label: 'About phishing and deceptive sites', href: 'https://developers.google.com/search/docs/monitor-debug/security/social-engineering' },
-  MALWARE: { label: 'About malware', href: 'https://developers.google.com/search/docs/monitor-debug/security/malware' },
-  UNWANTED_SOFTWARE: { label: 'Unwanted software policy', href: 'https://www.google.com/about/company/unwanted-software-policy.html' },
-}
+// Google's own public page. Opened only if the visitor clicks it, and only the website name is included.
+const googleStatusUrl = (host: string) => `https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(host)}`
 
-const REPUTATION_STATUS: Record<Reputation['status'], string> = {
-  match: 'Listed',
-  no_match: 'Not listed',
-  not_requested: 'Not requested',
-  not_configured: 'Not checked',
-  unavailable: 'Not checked',
-  rate_limited: 'Not checked',
-  skipped: 'Not checked',
-}
-
-function ReputationPanel({ rep }: { rep: Reputation }) {
-  const when = rep.checked_at ? new Date(rep.checked_at).toLocaleString() : null
-  return (
-    <div>
-      <h3 className="text-lg font-semibold">Reputation check</h3>
-      <div className="mt-2 rounded-lg border border-white/10 bg-navy-900/60 p-3 text-sm">
-        <p className="font-medium">
-          {rep.provider} <span className={`ml-1 text-xs ${rep.status === 'match' ? 'text-red-300' : 'text-slate-400'}`}>· {REPUTATION_STATUS[rep.status]}</span>
-        </p>
-        <p className="mt-1 text-slate-400">{rep.detail}</p>
-        {when && <p className="mt-1 text-xs text-slate-500">Checked: {when}. Reputation can change quickly, so check again later if it matters.</p>}
-        {rep.status === 'match' && (
-          <div className="mt-3 space-y-1 text-xs text-slate-400">
-            <p>
-              Advisory provided by Google.{' '}
-              <a className="text-cyan-glow underline" href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noreferrer">Safe Browsing Advisory</a>
-            </p>
-            {rep.threat_types.filter((t) => LEARN_MORE[t]).map((t) => (
-              <p key={t}><a className="text-cyan-glow underline" href={LEARN_MORE[t].href} target="_blank" rel="noreferrer">{LEARN_MORE[t].label}</a></p>
-            ))}
-          </div>
-        )}
-        <p className="mt-3 text-xs text-slate-500">
-          Google's protection is not perfect: some unsafe sites are not listed, and some safe sites may be listed by mistake.
-        </p>
-      </div>
-    </div>
-  )
-}
-
-export default function AnalysisReport({ result }: { result: AnalysisResult & Partial<JobExtras> & Partial<UrlExtras> }) {
-  const label = LABELS[result.risk_label]
+export default function AnalysisReport({ result }: { result: ReportData }) {
+  const label = RISK[result.risk_label]
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the result so keyboard and screen-reader users hear it straight away.
@@ -94,7 +44,23 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
         )}
       </div>
 
-      {result.reputation && result.reputation.status !== 'not_requested' && <ReputationPanel rep={result.reputation} />}
+      {result.risk_label === 'high_concern' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-500/40 bg-red-500/5 p-4 text-sm">
+          <p><strong>Already paid, or shared an OTP or password?</strong> Act quickly: the first hours matter most.</p>
+          <div className="flex flex-wrap gap-2">
+            <a href="tel:1930" className="rounded-md bg-red-600 px-4 py-2 font-medium hover:bg-red-700">Call 1930</a>
+            <Link to="/emergency" className="rounded-md border border-white/20 px-4 py-2 hover:border-cyan-glow">What to do now</Link>
+          </div>
+        </div>
+      )}
+
+      {result.host && (
+        <div className="rounded-lg border border-white/10 bg-navy-900/60 p-4 text-sm">
+          <p className="font-medium">Want a second opinion on <span className="break-all font-mono text-cyan-200">{result.host}</span>?</p>
+          <p className="mt-1 text-slate-400">Google keeps public lists of unsafe websites. They are not perfect, and new scam sites are often missing.</p>
+          <a href={googleStatusUrl(result.host)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-cyan-glow underline">Look it up on Google Safe Browsing ↗</a>
+        </div>
+      )}
 
       {result.claims && result.claims.length > 0 && (
         <div>
@@ -201,7 +167,7 @@ export default function AnalysisReport({ result }: { result: AnalysisResult & Pa
         <p className="mt-2">
           Privacy: the full content you submitted is not stored.{' '}
           {result.saved
-            ? 'A short summary of this result (including the matched phrases shown above) was saved and will be deleted automatically.'
+            ? 'A short summary of this result (including the matched phrases shown above) was saved in this browser and will be deleted automatically.'
             : 'This result was not saved.'}{' '}
           <Link to="/privacy" className="underline hover:text-cyan-glow">Privacy Policy</Link>
         </p>

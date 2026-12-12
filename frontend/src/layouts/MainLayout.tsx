@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import ChatBot from '../components/ChatBot'
-import VerifyBanner from '../components/VerifyBanner'
-import ServiceBanner from '../components/ServiceBanner'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { useAuth } from '../context/AuthContext'
 
@@ -23,21 +21,16 @@ const TITLES: [string, string][] = [
   ['/emergency', 'Emergency Response Center'],
   ['/awareness/quiz', 'Scam safety quiz'],
   ['/awareness', 'Cyber Awareness Hub'],
-  ['/community/report', 'Report to Community Watch'],
-  ['/community', 'Community Watch'],
+  ['/community', 'Scam Watch'],
   ['/dashboard', 'Dashboard'],
   ['/my-reports', 'My Reports'],
   ['/privacy-center', 'Privacy Center'],
   ['/privacy', 'Privacy Policy'],
   ['/terms', 'Terms of Use'],
   ['/security', 'Security'],
-  ['/admin', 'Administrator'],
   ['/login', 'Log in'],
   ['/register', 'Sign up'],
-  ['/verify-email', 'Verify email'],
   ['/forgot-password', 'Forgot password'],
-  ['/reset-password', 'Reset password'],
-  ['/unavailable', 'Service unavailable'],
 ]
 
 function titleFor(pathname: string): string {
@@ -126,15 +119,14 @@ export default function MainLayout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  async function handleLogout() {
+  function handleLogout() {
     closeMenu()
-    await logout()
+    logout()
     navigate('/')
   }
 
-  const isAdmin = !!user && user.role === 'admin'
   const toolsActive = TOOLS.some((t) => pathname.startsWith(t.to))
-  const accountActive = ['/dashboard', '/my-reports', '/privacy-center', '/security', '/admin'].some((p) => pathname.startsWith(p))
+  const accountActive = ['/dashboard', '/my-reports', '/privacy-center', '/security'].some((p) => pathname.startsWith(p))
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -165,7 +157,7 @@ export default function MainLayout() {
             </Dropdown>
 
             <NavLink to="/awareness" className={linkClass}>Learn</NavLink>
-            <NavLink to="/community" className={linkClass}>Community</NavLink>
+            <NavLink to="/community" className={linkClass}>Scam Watch</NavLink>
             <NavLink to="/emergency" className={linkClass}>Emergency</NavLink>
 
             {user ? (
@@ -176,9 +168,8 @@ export default function MainLayout() {
                     <li><NavLink to="/my-reports" onClick={close} className={menuItem}>My Reports</NavLink></li>
                     <li><NavLink to="/security" onClick={close} className={menuItem}>Security</NavLink></li>
                     <li><NavLink to="/privacy-center" onClick={close} className={menuItem}>Privacy Center</NavLink></li>
-                    {isAdmin && <li><NavLink to="/admin" onClick={close} className={menuItem}>Administrator</NavLink></li>}
                     <li>
-                      <button type="button" onClick={() => { close(); void handleLogout() }} className="mt-1 block w-full rounded-lg border-t border-white/10 px-3 py-2 text-left text-sm hover:bg-white/5">
+                      <button type="button" onClick={() => { close(); handleLogout() }} className="mt-1 block w-full rounded-lg border-t border-white/10 px-3 py-2 text-left text-sm hover:bg-white/5">
                         Log out
                       </button>
                     </li>
@@ -187,6 +178,7 @@ export default function MainLayout() {
               </Dropdown>
             ) : (
               <>
+                <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
                 <NavLink to="/login" className={linkClass}>Log in</NavLink>
                 <Link to="/register" className="rounded-md bg-electric px-3 py-1.5 text-sm font-medium hover:bg-blue-500">Sign up</Link>
               </>
@@ -214,7 +206,7 @@ export default function MainLayout() {
             ))}
             <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Learn and help</p>
             <NavLink to="/awareness" onClick={closeMenu} className={mobileLink}>Learn</NavLink>
-            <NavLink to="/community" onClick={closeMenu} className={mobileLink}>Community</NavLink>
+            <NavLink to="/community" onClick={closeMenu} className={mobileLink}>Scam Watch</NavLink>
             <NavLink to="/emergency" onClick={closeMenu} className={mobileLink}>Emergency</NavLink>
             <p className="px-3 pb-1 pt-3 text-xs uppercase tracking-wide text-slate-500">Account</p>
             {user ? (
@@ -223,13 +215,14 @@ export default function MainLayout() {
                 <NavLink to="/my-reports" onClick={closeMenu} className={mobileLink}>My Reports</NavLink>
                 <NavLink to="/security" onClick={closeMenu} className={mobileLink}>Security</NavLink>
                 <NavLink to="/privacy-center" onClick={closeMenu} className={mobileLink}>Privacy Center</NavLink>
-                {isAdmin && <NavLink to="/admin" onClick={closeMenu} className={mobileLink}>Administrator</NavLink>}
                 <button type="button" onClick={handleLogout} className="mt-2 w-full rounded-md border border-white/20 px-3 py-2.5 text-left text-sm hover:border-cyan-glow">
                   Log out ({user.displayName})
                 </button>
               </>
             ) : (
               <>
+                <NavLink to="/dashboard" onClick={closeMenu} className={mobileLink}>Dashboard</NavLink>
+                <NavLink to="/my-reports" onClick={closeMenu} className={mobileLink}>My Reports</NavLink>
                 <NavLink to="/login" onClick={closeMenu} className={mobileLink}>Log in</NavLink>
                 <NavLink to="/register" onClick={closeMenu} className={mobileLink}>Sign up</NavLink>
               </>
@@ -237,18 +230,18 @@ export default function MainLayout() {
           </div>
         )}
       </header>
-      <ServiceBanner />
-      <VerifyBanner />
 
       <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
         <ErrorBoundary key={pathname}>
-          <Outlet />
+          <Suspense fallback={<p role="status" className="mx-auto max-w-4xl px-6 py-10 text-slate-400">Loading…</p>}>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
 
       <ChatBot />
       <footer className="border-t border-white/10 px-4 pb-28 pt-8 text-center text-xs text-slate-400 sm:pb-8">
-        <p>CyberRakshak AI · Under construction · No tool can detect every scam.</p>
+        <p>CyberRakshak AI · Your Guardian in the Digital World · No tool can detect every scam.</p>
         <p className="mt-1">
           In India, if you have been defrauded, call <a href="tel:1930" className="underline hover:text-cyan-glow">1930</a> or visit{' '}
           <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer" className="underline hover:text-cyan-glow">cybercrime.gov.in</a>.

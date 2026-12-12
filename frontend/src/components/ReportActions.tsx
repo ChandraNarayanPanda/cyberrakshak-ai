@@ -1,6 +1,10 @@
-﻿import { useState } from 'react'
-import { sendFeedback, type FeedbackRating } from '../services/api'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { saveFeedback } from '../store/reports'
+import type { FeedbackRating } from '../store/storage'
+import { errorText } from '../utils/errorText'
 import { downloadReportPdf, type ReportData } from '../utils/reportPdf'
+import { RISK } from './riskLabels'
 
 const RATINGS: { value: FeedbackRating; label: string }[] = [
   { value: 'helpful', label: '👍 Helpful' },
@@ -9,6 +13,15 @@ const RATINGS: { value: FeedbackRating; label: string }[] = [
   { value: 'unclear', label: 'Hard to understand' },
 ]
 
+function warningText(result: ReportData): string {
+  return [
+    `⚠️ I checked something suspicious with CyberRakshak AI. Result: ${RISK[result.risk_label].text}.`,
+    ...result.findings.slice(0, 3).map((f) => `• ${f.title}`),
+    'Please do not click, pay or share an OTP before you verify it. Cyber crime helpline in India: 1930.',
+    window.location.origin,
+  ].join('\n')
+}
+
 export default function ReportActions({ result }: { result: ReportData }) {
   const [includeDetails, setIncludeDetails] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
@@ -16,7 +29,7 @@ export default function ReportActions({ result }: { result: ReportData }) {
 
   const [rating, setRating] = useState<FeedbackRating | null>(null)
   const [note, setNote] = useState('')
-  const [sending, setSending] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [sent, setSent] = useState(false)
   const [fbError, setFbError] = useState<string | null>(null)
 
@@ -34,26 +47,33 @@ export default function ReportActions({ result }: { result: ReportData }) {
     }
   }
 
-  async function submitFeedback(e: React.FormEvent) {
+  function submitFeedback(e: React.FormEvent) {
     e.preventDefault()
     if (!result.id || !rating) return
-    setSending(true)
-    setFbError(null)
     try {
-      await sendFeedback(result.id, rating, note)
+      saveFeedback(result.id, rating, note)
       setSent(true)
     } catch (err) {
-      setFbError(err instanceof Error ? err.message : 'Could not send your feedback.')
-    } finally {
-      setSending(false)
+      setFbError(errorText(err))
     }
   }
+
+  async function copyWarning() {
+    try {
+      await navigator.clipboard.writeText(warningText(result))
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  const isWarning = result.risk_label === 'high_concern' || result.risk_label === 'caution'
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-white/10 bg-navy-900/60 p-4">
         <h3 className="text-lg font-semibold">Download this report</h3>
-        <p className="mt-1 text-xs text-slate-500">A PDF is made in your browser. Nothing is uploaded. Download it now, because saved reports keep only a short summary.</p>
+        <p className="mt-1 text-xs text-slate-500">The PDF is made on your device. Download it now for the full report, because My Reports keeps only a short summary.</p>
         {hasDetails && (
           <div className="mt-3 flex gap-2">
             <input id="pdf-details" type="checkbox" checked={includeDetails} onChange={(e) => setIncludeDetails(e.target.checked)} className="mt-1 h-4 w-4 accent-cyan-400" />
@@ -67,14 +87,25 @@ export default function ReportActions({ result }: { result: ReportData }) {
           {pdfBusy ? 'Preparing…' : '⬇ Download PDF'}
         </button>
         {pdfError && <p role="alert" className="mt-2 text-sm text-red-300">{pdfError}</p>}
+
+        {isWarning && (
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <h3 className="font-semibold">Warn someone</h3>
+            <p className="mt-1 text-xs text-slate-500">Shares the result and the warning signs, not what you checked.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href={`https://wa.me/?text=${encodeURIComponent(warningText(result))}`} target="_blank" rel="noreferrer" className="rounded-md border border-white/20 px-4 py-2 text-sm hover:border-cyan-glow hover:text-cyan-glow">Share on WhatsApp</a>
+              <button type="button" onClick={() => void copyWarning()} className="rounded-md border border-white/20 px-4 py-2 text-sm hover:border-cyan-glow hover:text-cyan-glow">{copied ? 'Copied ✓' : 'Copy warning'}</button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="rounded-lg border border-white/10 bg-navy-900/60 p-4">
         <h3 className="text-lg font-semibold">Was this result useful?</h3>
         {!result.id ? (
-          <p className="mt-2 text-sm text-slate-400">Feedback needs the result to be saved. This one was not saved (saving may be turned off in your Privacy Center).</p>
+          <p className="mt-2 text-sm text-slate-400">Your rating is kept with the saved report, and this result was not saved. You can turn saving on in the <Link to="/privacy-center" className="text-cyan-glow underline">Privacy Center</Link>.</p>
         ) : sent ? (
-          <p role="status" className="mt-2 text-sm text-cyan-300">Thank you! Your feedback is linked only to this result and helps us improve the checks.</p>
+          <p role="status" className="mt-2 text-sm text-cyan-300">Thank you! Your rating was saved with this report.</p>
         ) : (
           <form onSubmit={submitFeedback} className="mt-2">
             <div role="group" aria-label="Your feedback" className="flex flex-wrap gap-2">
@@ -88,9 +119,9 @@ export default function ReportActions({ result }: { result: ReportData }) {
               <>
                 <label htmlFor="fb-note" className="mt-3 block text-sm text-slate-300">Anything to add? (optional)</label>
                 <textarea id="fb-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} className="mt-1 w-full rounded-md border border-slate-700 bg-navy-950 p-2.5 text-sm focus:border-cyan-400 focus:outline-none" />
-                <p className="mt-1 text-xs text-slate-500">Please don't include passwords, OTPs, phone numbers or card details. Kept for 180 days.</p>
-                <button type="submit" disabled={sending} className="mt-2 rounded-md bg-electric px-4 py-2 text-sm font-medium hover:bg-blue-500 disabled:opacity-50">
-                  {sending ? 'Sending…' : 'Send feedback'}
+                <p className="mt-1 text-xs text-slate-500">Kept with this report. Please don't include passwords, OTPs or card details.</p>
+                <button type="submit" className="mt-2 rounded-md bg-electric px-4 py-2 text-sm font-medium hover:bg-blue-500 disabled:opacity-50">
+                  Save rating
                 </button>
               </>
             )}

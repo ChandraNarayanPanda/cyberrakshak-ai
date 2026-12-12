@@ -5,14 +5,14 @@ import ExampleAnalysis from '../components/ExampleAnalysis'
 import Faq from '../components/Faq'
 
 const FEATURES = [
-  { icon: '🔍', name: 'Scam Detection', text: 'Paste a suspicious SMS, email or WhatsApp message and see the exact words that raise concern.', live: true },
-  { icon: '🔗', name: 'LinkShield', text: 'Inspect a link for lookalike brands, shorteners and IP addresses. We never open it.', live: true },
-  { icon: '💼', name: 'JobGuard AI', text: 'Check job and internship offers for fee requests and recruiter red flags.', live: true },
-  { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', live: true },
-  { icon: '📱', name: 'QR Safety Checker', text: 'Decode a QR code and examine where it leads before you scan or pay.', live: true },
-  { icon: '🚨', name: 'Emergency Response', text: 'Step-by-step help if you think you were scammed, with India helpline 1930.', live: true },
-  { icon: '🧠', name: 'Explainable results', text: 'Every warning shows its evidence and what could not be verified.', live: true },
-  { icon: '📚', name: 'Cyber Awareness Hub', text: 'Learn how modern scams work so you can spot them early.', live: true },
+  { icon: '🔍', name: 'Scam Detection', text: 'Paste a suspicious SMS, email or WhatsApp message and see the exact words that raise concern.', to: '/analyze' },
+  { icon: '🔗', name: 'LinkShield', text: 'Inspect a link for lookalike brands, shorteners and IP addresses. We never open it.', to: '/analyze?mode=link' },
+  { icon: '💼', name: 'JobGuard AI', text: 'Check job and internship offers for fee requests and recruiter red flags.', to: '/jobguard' },
+  { icon: '🖼️', name: 'Screenshot Analyzer', text: 'Extract and analyze text from screenshots of chats and offers.', to: '/screenshot' },
+  { icon: '📱', name: 'QR Safety Checker', text: 'Scan a QR code with your camera or a photo, and see where it leads before you pay.', to: '/qr' },
+  { icon: '🛰️', name: 'Scam Watch', text: 'Check a phone number, UPI ID or email, keep a watchlist, and get a ready-made complaint.', to: '/community' },
+  { icon: '🚨', name: 'Emergency Response', text: 'Step-by-step help if you think you were scammed, with India helpline 1930.', to: '/emergency' },
+  { icon: '📚', name: 'Cyber Awareness Hub', text: 'Learn how modern scams work, then test yourself with the safety quiz.', to: '/awareness' },
 ]
 
 function JobVideo() {
@@ -52,21 +52,16 @@ export default function Home() {
       <HeroShield />
 
       {/* FEATURES */}
-      <section className="mx-auto max-w-6xl px-6 py-16" aria-labelledby="features">
+      <section className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16" aria-labelledby="features">
         <h2 id="features" className="text-3xl font-bold">What CyberRakshak AI does</h2>
-        <p className="mt-2 text-slate-400">Features marked "Live" work today. The rest are on the roadmap.</p>
+        <p className="mt-2 text-slate-400">Eight tools, all free. Pick one to start.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f) => (
-            <article key={f.name} className="rounded-xl border border-white/10 bg-navy-900/70 p-5 transition hover:-translate-y-1 hover:border-cyan-glow/40">
-              <div className="flex items-center justify-between">
-                <span className="text-2xl" aria-hidden="true">{f.icon}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs ${f.live ? 'bg-cyan-glow/15 text-cyan-glow' : 'bg-white/10 text-slate-400'}`}>
-                  {f.live ? 'Live' : 'Coming soon'}
-                </span>
-              </div>
-              <h3 className="mt-3 font-semibold">{f.name}</h3>
+            <Link key={f.name} to={f.to} className="group rounded-xl border border-white/10 bg-navy-900/70 p-5 transition hover:-translate-y-1 hover:border-cyan-glow/40">
+              <span className="text-2xl" aria-hidden="true">{f.icon}</span>
+              <h3 className="mt-3 font-semibold group-hover:text-cyan-glow">{f.name}</h3>
               <p className="mt-1 text-sm text-slate-400">{f.text}</p>
-            </article>
+            </Link>
           ))}
         </div>
       </section>
@@ -75,7 +70,7 @@ export default function Home() {
       <section className="border-y border-white/10 bg-navy-900/50 py-16" aria-labelledby="jobguard">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2">
           <div>
-            <p className="text-sm text-cyan-glow">JobGuard AI · live now</p>
+            <p className="text-sm text-cyan-glow">JobGuard AI</p>
             <h2 id="jobguard" className="mt-2 text-3xl font-bold">Fake job offers cost students real money.</h2>
             <p className="mt-3 text-slate-300">
               Scammers ask for "registration fees" and ID documents before any real hiring happens. JobGuard AI looks for these signs and gives you a checklist to verify the company yourself.
@@ -110,7 +105,7 @@ export default function Home() {
             <li>✔ Every warning shows the exact words or link parts that triggered it.</li>
             <li>✔ We list what could <em>not</em> be verified.</li>
             <li>✔ "No indicators found" is never called "safe".</li>
-            <li>✔ If our service is down, you get an error, never a fake result.</li>
+            <li>✔ If a check cannot run, you get an error, never a fake result.</li>
           </ul>
         </div>
         <img src="/images/ai-robot.webp" width={1279} height={720} loading="lazy" alt="A robot touching a glowing shield and keyhole symbol" className="glow-card rounded-2xl border border-white/10" />
@@ -121,9 +116,9 @@ export default function Home() {
         <div className="rounded-2xl border border-white/10 bg-navy-900/70 p-8">
           <h2 id="privacy" className="text-2xl font-bold">Our privacy commitments</h2>
           <div className="mt-4 grid gap-4 text-sm text-slate-300 sm:grid-cols-3">
-            <p><strong className="text-white">We don't keep the full message.</strong> Only a short result summary with a few matched phrases is saved, and you can turn saving off.</p>
-            <p><strong className="text-white">Results auto-delete.</strong> After 7, 30 or 90 days (your choice when logged in; 30 days for guests).</p>
-            <p><strong className="text-white">We never open your links.</strong> We inspect the address text only. Google Safe Browsing is used only if you tick the box.</p>
+            <p><strong className="text-white">Checks run on your device.</strong> Your messages, offers and images are not uploaded to us.</p>
+            <p><strong className="text-white">You control your history.</strong> Only a short summary is kept, in your browser. It deletes itself after 7, 30 or 90 days, or turn saving off.</p>
+            <p><strong className="text-white">We never open your links.</strong> We inspect the address text only.</p>
           </div>
           <p className="mt-5 text-sm text-slate-400">
             Read the <Link to="/privacy" className="text-cyan-glow underline">Privacy Policy</Link> for the full details.

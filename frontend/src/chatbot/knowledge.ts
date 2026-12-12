@@ -16,7 +16,7 @@ export const WELCOME: BotReply = {
   ],
 }
 
-const MORE = ['Quick tour', 'How do I check a message?', 'Is my data private?', 'What is coming soon?']
+const MORE = ['Quick tour', 'How do I check a message?', 'Is my data private?', 'Scam safety tips']
 
 const INTENTS: Intent[] = [
   {
@@ -101,8 +101,8 @@ const INTENTS: Intent[] = [
     patterns: [/what is (this|cyberrakshak|the app)|about (this|the) (app|website|project|platform|site)|what does (it|this) do|purpose|tell me about/],
     reply: {
       text:
-        "**CyberRakshak AI** helps you stay safe from online scams. Today you can:\n• Paste a suspicious **message** and see the exact warning signs\n• JobGuard AI: checks job and internship offers\n• Check a **link** for lookalike brands, shorteners and other red flags (we never open it)\n• Get step-by-step help if you think you were scammed\n• Make an account to keep a **private history** of your checks\n\nEvery warning shows its **evidence**, and we tell you what we could **not** verify. No tool can catch every scam, so it's a helper, not a guarantee.",
-      chips: ['Quick tour', 'How accurate is it?', 'What is coming soon?'],
+        "**CyberRakshak AI** helps you stay safe from online scams. Today you can:\n• Paste a suspicious **message** and see the exact warning signs\n• JobGuard AI: checks job and internship offers\n• Check a **link** for lookalike brands, shorteners and other red flags (we never open it)\n• Get step-by-step help if you think you were scammed\n• Keep a **private history** of your checks\n\nEvery warning shows its **evidence**, and we tell you what we could **not** verify. No tool can catch every scam, so it's a helper, not a guarantee.",
+      chips: ['Quick tour', 'How accurate is it?', 'Scam safety tips'],
     },
   },
   {
@@ -111,9 +111,9 @@ const INTENTS: Intent[] = [
     patterns: [/feature|what can (i|you|it|we) do|capabilit|modules|tools|functions|what do you offer/],
     reply: {
       text:
-        "**Working today ✅**\n• Scam Detection: checks messages for warning signs\n• JobGuard AI: checks job and internship offers\n• LinkShield: inspects links (we never open them) and can optionally check Google Safe Browsing\n• QR Safety Checker: reads a QR photo and shows where it leads\n• Screenshot Analyzer: reads the text in a chat screenshot and checks it\n• Cyber Awareness Hub: 8 scam guides and a safety quiz\n• Community Watch: report and look up suspicious links, numbers, UPI IDs and emails\n• Emergency Response: 7 situation guides, helplines, incident summary\n• Accounts, a personal Dashboard, My Reports and a Privacy Center\n• Explainable results: evidence and \"what could not be verified\"\n\n**Coming soon 🚧**\n• Community scam reports",
+        "**What you can use:**\n• **Scam Detection**: checks messages for warning signs\n• **LinkShield**: inspects links (we never open them)\n• **JobGuard AI**: checks job and internship offers\n• **QR Safety Checker**: reads a QR code from your camera or a photo\n• **Screenshot Analyzer**: reads the text in a chat screenshot and checks it\n• **Scam Watch**: checks phone numbers, UPI IDs, emails and websites, keeps a watchlist and drafts a complaint\n• **Cyber Awareness Hub**: 8 scam guides and a safety quiz\n• **Emergency Response**: 7 situation guides, helplines and an incident summary\n• A personal **Dashboard**, **My Reports** and **Privacy Center**\n\nEvery result shows its evidence and what could not be verified.",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
-      chips: ['Quick tour', 'What is coming soon?'],
+      chips: ['Quick tour', 'How do I check a QR code?'],
     },
   },
   {
@@ -122,7 +122,7 @@ const INTENTS: Intent[] = [
     patterns: [/get(ting)? started|how (do i|to) (use|start)|where (do i|to|should i) start|tutorial|guide me|step by step|walk ?through|tour|how does (it|this|the app) work|how it works/],
     reply: {
       text:
-        "Here's a quick tour:\n\n1. **Analyze**: paste a suspicious message or link and click Analyze.\n2. **Read the result**: you get a label, the warning signs, the evidence, and next steps.\n3. **Verify**: contact the real company using a number or website you find yourself.\n4. **Emergency**: if you already paid or shared details, open the Emergency page.\n5. **Sign up (optional)**: keep a private history in My Reports.\n\nWant details on any step?",
+        "Here's a quick tour:\n\n1. **Analyze**: paste a suspicious message or link and click Analyze.\n2. **Read the result**: you get a label, the warning signs, the evidence, and next steps.\n3. **Verify**: contact the real company using a number or website you find yourself.\n4. **Emergency**: if you already paid or shared details, open the Emergency page.\n5. **My Reports**: look back at your checks. Sign up (optional) to keep them behind a password.\n\nWant details on any step?",
       links: [{ label: 'Go to Analyze', to: '/analyze' }, { label: 'Emergency page', to: '/emergency' }],
       chips: ['How do I check a message?', 'How do I check a link?', 'What do the results mean?', 'How do I sign up?'],
     },
@@ -144,7 +144,7 @@ const INTENTS: Intent[] = [
     patterns: [/(check|analy[sz]e|scan|test|verify).*(link|url|website|site|domain)|linkshield|is (this|the|that) (link|url|site|website)|suspicious link/],
     reply: {
       text:
-        "To check a link with **LinkShield**:\n\n1. Open **Analyze** and click the **Link (LinkShield)** tab.\n2. Paste the full address, for example https://example.com/page.\n3. Click **Analyze**.\n\nIt looks for lookalike brand names, shortened links, raw IP addresses, tricks with the @ sign, odd endings and suspicious words.\n\n**Good to know:** we never open the link, and by default we don't check threat databases. If you tick the option, the link address is sent to **Google Safe Browsing** for a reputation check. A padlock or https does **not** mean a site is safe.",
+        "To check a link with **LinkShield**:\n\n1. Open **Analyze** and click the **Link (LinkShield)** tab.\n2. Paste the full address, for example https://example.com/page.\n3. Click **Analyze**.\n\nIt looks for lookalike brand names, shortened links, raw IP addresses, tricks with the @ sign, odd endings and suspicious words.\n\n**Good to know:** we never open the link, and the report has a button to look the website up on **Google Safe Browsing** yourself. A padlock or https does **not** mean a site is safe.",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
       chips: ['What do the results mean?', 'Scam safety tips', 'How accurate is it?'],
     },
@@ -155,7 +155,7 @@ const INTENTS: Intent[] = [
     patterns: [/high concern|caution|label|what do (the )?results? mean|result.*mean|mean(ing)? of|no significant|unable to determine|understand (the )?(result|report)|risk (level|score)|colou?r/],
     reply: {
       text:
-        "The result card shows one of five labels:\n• ⛔ **Flagged by Google Safe Browsing**: you ticked the optional reputation check on a link, and Google possibly lists it as unsafe. Google's lists are not perfect.\n• 🔴 **High concern**: several significant warning signs. Don't act on it before verifying.\n• 🟠 **Caution**: some suspicious signs that need checking.\n• 🔵 **No significant indicators found**: our checks found nothing big. This does **not** mean it's safe.\n• ⚪ **Unable to determine**: not enough text, or a check wasn't possible.\n\nWe show evidence instead of a percentage, because a made-up score could mislead you.",
+        "The result card shows one of four labels:\n• 🔴 **High concern**: several significant warning signs. Don't act on it before verifying.\n• 🟠 **Caution**: some suspicious signs that need checking.\n• 🔵 **No significant indicators found**: our checks found nothing big. This does **not** mean it's safe.\n• ⚪ **Unable to determine**: not enough text, or a check wasn't possible.\n\nWe show evidence instead of a percentage, because a made-up score could mislead you.",
       chips: ['How accurate is it?', 'How do I check a message?'],
     },
   },
@@ -165,8 +165,8 @@ const INTENTS: Intent[] = [
     patterns: [/accura|reliab|trust (it|this|the)|guarantee|false (positive|negative)|how good|machine learning|\bml\b|\bmodel\b|ai model|miss (a )?scam|100 ?%|how does (the )?detection/],
     reply: {
       text:
-        "Honest answer: it is a **first-stage checker**. It uses a starter set of fixed rules (version rules-0.1.0) and link checks. **No machine-learning model has been trained yet**, so it can miss real scams and can flag honest messages.\n\nOn our own **made-up** test set of English messages, it warned on about **68%** of the scams and wrongly warned on about **17%** of the honest ones. It does worst on impersonation scams (\"Hi mom, new number\", fake officials), and it warns on honest recruiters who use Gmail. These numbers are **not** real-world accuracy.\n\nUse it as a second opinion, never as proof. Always verify through the official website or phone number that **you** find yourself.",
-      chips: ['What do the results mean?', 'What is coming soon?', 'Scam safety tips'],
+        "Honest answer: it is a **first-stage checker**. It uses fixed rules written for common scams in India, plus link checks. **No machine-learning model has been trained yet**, so it can miss real scams and can flag honest messages. For example, it warns about honest recruiters who use Gmail.\n\nWe test the rules on made-up messages. That helps us find mistakes, but it does not show real-world accuracy, so we don't advertise a percentage.\n\nUse it as a second opinion, never as proof. Always verify through the official website or phone number that **you** find yourself.",
+      chips: ['What do the results mean?', 'Scam safety tips'],
     },
   },
   {
@@ -175,7 +175,7 @@ const INTENTS: Intent[] = [
     patterns: [/privacy|private|stor(e|ed|age)|saved?\b|my data|delete|safe to paste|secure|encrypt|retention|30 days|who can see|share my/],
     reply: {
       text:
-        "Here is how your data is handled:\n• The full message or image you check is **not stored**. Only a short **result summary** is saved (label, categories, warning titles, and the short matched phrases with long numbers hidden).\n• Summaries **auto-delete**: after 7, 30 or 90 days if you are logged in (your choice, default 30), or after 30 days for guests. Logged in, you can also turn saving off.\n• Logged in: only you can see and delete them. As a guest, results aren't linked to anyone.\n• We **never open** your links. (If you tick the optional Google Safe Browsing check, that link address is sent to Google.)\n• Passwords are **hashed**, not stored as plain text.\n• Data lives in a cloud database (MongoDB Atlas).\n• One login cookie only. No tracking, ads or analytics.\n• This chat runs in your browser and sends nothing.\n\nThe full details are in the **Privacy Policy**. Still, please don't type passwords, OTPs or card numbers anywhere, including here.",
+        "Here is how your data is handled:\n• Checks run **on your device**. Your message, link or image is not sent to us.\n• Your browser keeps only a short **result summary** (label, categories, warning titles, and the short matched phrases with long numbers hidden).\n• Summaries **auto-delete** after 7, 30 or 90 days (your choice, default 30). You can also turn saving off.\n• Your account, history and watchlist stay **in this browser**. On a shared computer, delete them when you finish.\n• We **never open** your links.\n• Passwords are **hashed**, not stored as plain text.\n• No cookies, tracking, ads or analytics.\n• This chat runs in your browser and sends nothing.\n\nThe full details are in the **Privacy Policy**. Still, please don't type passwords, OTPs or card numbers anywhere, including here.",
       links: [{ label: 'Privacy Policy', to: '/privacy' }, { label: 'Privacy Center', to: '/privacy-center' }],
       chips: ['How do I sign up?', 'How accurate is it?', 'Terms of use'],
     },
@@ -186,7 +186,7 @@ const INTENTS: Intent[] = [
     patterns: [/account|sign ?up|register|log ?in|login|log ?out|logout|my reports|history|profile|forgot password|reset password/],
     reply: {
       text:
-        "An account is optional. It lets you keep a private history.\n\n1. Click **Sign up** in the top bar.\n2. Enter your name, email and a password of at least 8 characters.\n3. Analyze something while logged in.\n4. Open **My Reports** to see it. Use **Delete** to remove any report.\n5. Click **Log out** when you're done.\n\n**Security:** we email you a link to verify your address. **Forgot password?** on the log-in page sends a reset link. The **Security** page (in the menu under your name) lets you change your password or sign out on all devices.",
+        "An account is optional. It keeps your history behind a password.\n\n1. Click **Sign up** in the top bar.\n2. Enter your name, email and a password of at least 8 characters.\n3. **Save your recovery code.** It is the only way back in if you forget your password.\n4. Your checks appear in **My Reports** and on your **Dashboard**.\n\nYour account lives in the browser where you made it. To move to another device, use **Download my data** and **Restore from a file** in the Privacy Center.\n\n**Forgot password?** on the log-in page lets you set a new one with your recovery code. The **Security** page (in the menu under your name) changes your password or makes a new code.",
       links: [{ label: 'Sign up', to: '/register' }, { label: 'Log in', to: '/login' }, { label: 'My Reports', to: '/my-reports' }],
       chips: ['Is my data private?'],
     },
@@ -197,18 +197,18 @@ const INTENTS: Intent[] = [
     patterns: [/\bjobs?\b|internship|recruit|offer letter|placement|registration fee|work from home|jobguard|hr (call|mail)|interview/],
     reply: {
       text:
-        "**JobGuard AI** is live. Open **JobGuard** in the top bar, enter what you know (company, recruiter email, job link) and paste the offer text. It checks the email domain, links and wording, and gives you a checklist to verify the company yourself. It never decides alone that a company is real or fake.\n\n**Red flags to watch for:**\n• Any fee to apply, train or join. Real employers don't charge you.\n• Offers you didn't apply for, or interviews only on chat apps\n• Requests for Aadhaar, PAN or bank details before a verified offer\n• Pressure to pay or reply immediately\n\nVerify the company on its **official website** and contact HR through details you find yourself.",
+        "Open **Tools**, then **JobGuard AI**, enter what you know (company, recruiter email, job link) and paste the offer text. It checks the email domain, links and wording, and gives you a checklist to verify the company yourself. It never decides alone that a company is real or fake.\n\n**Red flags to watch for:**\n• Any fee to apply, train or join. Real employers don't charge you.\n• Offers you didn't apply for, or interviews only on chat apps\n• Requests for Aadhaar, PAN or bank details before a verified offer\n• Pressure to pay or reply immediately\n\nVerify the company on its **official website** and contact HR through details you find yourself.",
       links: [{ label: 'Open JobGuard', to: '/jobguard' }, { label: 'Paid a fee? Get help', to: '/emergency' }],
-      chips: ['Scam safety tips', 'What is coming soon?'],
+      chips: ['Scam safety tips', 'Common scams'],
     },
   },
   {
     id: 'soon',
     priority: 14,
-    patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|dashboard|awareness hub|what'?s next|new features/],
+    patterns: [/coming soon|roadmap|future|upcoming|planned|not available|extension|what'?s next|new features/],
     reply: {
       text:
-        "Planned, but **not available yet** 🚧:\n• A trained machine-learning model\n• Browser extension, plus Hindi and Odia support\n\nI'll only tell you about a feature as \"working\" once it really is.",
+        "Ideas for later, **not available yet** 🚧:\n• A trained machine-learning model\n• Hindi and Odia support\n• A browser extension\n\nI'll only tell you a feature works once it really does.",
       chips: ['What can you do?', 'Quick tour'],
     },
   },
@@ -238,13 +238,16 @@ const INTENTS: Intent[] = [
     id: 'pricing',
     priority: 12,
     patterns: [/price|pricing|cost|\bfree\b|paid|subscription|how much/],
-    reply: { text: "Every feature is **free to use today**, with no ads, and you don't need an account to run a check. I can't promise anything about the future, because the project is still being built.", links: [{ label: 'Open Analyze', to: '/analyze' }] },
+    reply: { text: "Every feature is **free to use today**, with no ads, and you don't need an account to run a check. ", links: [{ label: 'Open Analyze', to: '/analyze' }] },
   },
   {
     id: 'creator',
     priority: 12,
     patterns: [/who (made|built|created|developed|owns)|developer|creator|team|contact|support|feedback|report a bug|customer care/],
-    reply: { text: "I don't have details about the team or a support channel, and I don't want to invent any. CyberRakshak AI is still under construction, and a feedback option isn't built yet. If something looks wrong, you can note the page and what you did." },
+    reply: {
+      text: "CyberRakshak AI is an independent student project. Found a mistake or have an idea? You can write on the project's GitHub page. It is public, so please leave out personal details.\n\nNeed help with a scam? Please use the Emergency page or call **1930**.",
+      links: [{ label: 'GitHub page ↗', href: 'https://github.com/ChandraNarayanPanda/cyberrakshak-ai/issues' }, { label: '🚨 Emergency page', to: '/emergency' }],
+    },
   },
   {
     id: 'language',
@@ -258,8 +261,8 @@ const INTENTS: Intent[] = [
     patterns: [/not working|error|unreachable|unavailable|can'?t (log|sign|open)|failed|problem|stuck|slow|broken|something went wrong/],
     reply: {
       text:
-        "If something isn't working:\n1. Refresh the page (Ctrl + Shift + R) and try again.\n2. Check your internet connection.\n3. If a yellow bar says the **server cannot be reached** or the **checking service is not answering**, the servers may be waking up or offline. Click **Try again** on the bar after a minute. The **Service status** page explains what you can do meanwhile.\n4. If a page says **\"This page stopped working\"**, click **Reload the page**.\n5. If login fails, check your email and password (min 8 characters).\n\n**Important:** when you see an error, no result was produced. Don't treat that as \"safe\". Verify the message another way.",
-      links: [{ label: 'Service status', to: '/unavailable' }, { label: '🚨 Emergency page', to: '/emergency' }],
+        "If something isn't working:\n1. Refresh the page (Ctrl + Shift + R) and try again.\n2. **Screenshot Analyzer:** the first use downloads the text reader, so it needs internet and a little patience.\n3. **Camera:** allow camera access in your browser, or upload a photo instead.\n4. **Log-in fails:** use the same browser where you signed up, and check your email and password.\n5. **History is missing:** it may have expired, or your browser data was cleared. Private windows forget everything when closed.\n\n**Important:** when you see an error, no result was produced. Don't treat that as \"safe\". Verify the message another way.",
+      links: [{ label: '🚨 Emergency page', to: '/emergency' }],
       chips: ['How do I sign up?', 'Quick tour'],
     },
   },
@@ -269,21 +272,23 @@ const INTENTS: Intent[] = [
     patterns: [/dashboard|statistics|my stats|export (my )?data|download (my )?data|delete (my )?(account|data|reports?)|retention|privacy (center|centre|settings)|don'?t save|stop saving|turn off saving/],
     reply: {
       text:
-        "When you are logged in, two pages help you stay in control:\n\n**Dashboard**: your real counts (total checks, last 7 days, results by risk and category, a 14-day chart and recent checks). A new account shows an honest empty state.\n\n**Privacy Center**:\n1. Turn saving of results on or off.\n2. Choose how long new reports are kept: 7, 30 or 90 days.\n3. Download all your data as a file.\n4. Delete all your reports.\n5. Delete your account (needs your password).\n\nGuests can still analyze without an account.",
+        "Two pages keep you in control:\n\n**Dashboard**: your real counts (total checks, last 7 days, results by risk and category, a 14-day chart, recent checks) and your safety habits checklist.\n\n**Privacy Center**:\n1. Turn saving of results on or off.\n2. Choose how long new reports are kept: 7, 30 or 90 days.\n3. Download your data, or restore it on another device.\n4. Delete all your reports.\n5. Delete your account (needs your password).",
       links: [{ label: 'Open Dashboard', to: '/dashboard' }, { label: 'Open Privacy Center', to: '/privacy-center' }],
       chips: ['Is my data private?', 'How do I sign up?'],
     },
-  },  {
+  },
+  {
     id: 'qr',
     priority: 20,
     patterns: [/\bqr\b|qr ?code|barcode|scan (a |the |this )?(code|to pay)|scan to receive/],
     reply: {
       text:
-        "The **QR Safety Checker** is live. To use it:\n\n1. Open **QR Checker** in the top bar.\n2. Upload a photo or screenshot of the QR code (PNG, JPEG or WEBP, up to 5 MB).\n3. Tick the box if someone told you to scan it to **receive** money, a refund or a prize.\n4. Click **Check this QR code**.\n5. Read what the code contains, then the warning signs.\n\nFor links it runs LinkShield. For UPI codes it shows the payee and amount. Nothing is opened or paid, and your image is not stored.\n\n**Remember:** scanning a UPI QR and approving it always sends money **out**. You never scan anything to receive money.",
+        "To check a QR code:\n\n1. Open **Tools**, then **QR Checker**.\n2. Tick the box if someone told you to scan it to **receive** money, a refund or a prize.\n3. Click **Use camera** and point at the code, or upload a photo or screenshot (PNG, JPEG or WEBP, up to 5 MB).\n4. For a photo, click **Check this QR code**.\n5. Read what the code contains, then the warning signs.\n\nFor links it runs LinkShield. For UPI codes it shows the payee and amount. Nothing is opened or paid, and your image stays on your device.\n\n**Remember:** scanning a UPI QR and approving it always sends money **out**. You never scan anything to receive money.",
       links: [{ label: 'Open QR Checker', to: '/qr' }],
       chips: ['Scam safety tips', 'Is my data private?'],
     },
-  },  {
+  },
+  {
     id: 'screenshot',
     priority: 21,
     patterns: [/screenshot|\bocr\b|\bimages?\b|\bphotos?\b|chat (picture|image)|read (the )?text/],
@@ -300,38 +305,41 @@ const INTENTS: Intent[] = [
     patterns: [/\bpdf\b|audio|voice (note|message|call)|deepfake|video call|document/],
     reply: {
       text:
-        "**PDF, audio and deepfake checks** are **coming soon**, so they don't work yet. For now:\n• Type or paste any message text into the **Message** checker.\n• Use the **Screenshot Analyzer** for pictures of chats, and the **QR Checker** for QR codes.\n\nI'll only call a feature \"working\" once it really is.",
+        "I can't check **PDFs, audio or deepfakes**. What you can do:\n• Type or paste any message text into the **Message** checker.\n• Use the **Screenshot Analyzer** for pictures of chats, and the **QR Checker** for QR codes.",
       links: [{ label: 'Open Analyze', to: '/analyze' }],
-      chips: ['What is coming soon?'],
+      chips: ['Scam safety tips'],
     },
-  },  {
+  },
+  {
     id: 'awareness',
     priority: 22,
     patterns: [/awareness|\bquiz\b|\blearn\b|lessons?|guides? (on|about|to)|scam guides?|educat|\bteach\b/],
     reply: {
       text:
-        "The **Cyber Awareness Hub** is live. Open **Learn** in the top bar.\n\n• **8 guides**: fake jobs, UPI and QR scams, KYC and OTP phishing, task scams, \"digital arrest\", investment lures, blackmail, and fake customer care.\n• Each one explains how the scam works, the **red flags**, what to do, and what to do if it already happened.\n• A **safety quiz** with an explanation after every answer. It runs in your browser and saves nothing.",
+        "Open **Learn** in the top bar to find the **Cyber Awareness Hub**.\n\n• **8 guides**: fake jobs, UPI and QR scams, KYC and OTP phishing, task scams, \"digital arrest\", investment lures, blackmail, and fake customer care.\n• Each one explains how the scam works, the **red flags**, what to do, and what to do if it already happened.\n• A **safety quiz** with an explanation after every answer. It runs in your browser and saves nothing.",
       links: [{ label: 'Open the guides', to: '/awareness' }, { label: 'Take the quiz', to: '/awareness/quiz' }],
       chips: ['Scam safety tips', 'I think I was scammed'],
     },
-  },  {
+  },
+  {
     id: 'report_actions',
     priority: 23,
     patterns: [/(download|save|export|print).{0,20}(report|result|pdf)|pdf (report|copy)|feedback|(result|report|answer) (was|is) (wrong|incorrect)|false alarm|report a mistake/],
     reply: {
       text:
-        "At the bottom of every result you will find two boxes:\n\n**Download this report**\n1. Click **Download PDF**. It is made in your browser, and nothing is uploaded.\n2. Details you typed in, text read from an image and QR contents are **left out** unless you tick the box.\n3. Do it right after the check, because saved reports keep only a short summary.\n\n**Was this result useful?**\n1. Choose *Helpful*, *Too cautious*, *It missed something* or *Hard to understand*.\n2. Add an optional note (no passwords, OTPs or phone numbers).\n3. Click **Send feedback**. It is linked only to that result and kept for 180 days.\n\nFeedback needs the result to be saved, so it won't work if you turned saving off.",
-      links: [{ label: 'Open Analyze', to: '/analyze' }, { label: 'Privacy Center', to: '/privacy-center' }],
+        "At the bottom of every result you will find:\n\n**Download this report**: click **Download PDF**. It is made on your device. Details you typed in, text read from an image and QR contents are **left out** unless you tick the box. Do it right after the check, because My Reports keeps only a short summary.\n\n**Warn someone**: share the warning signs on WhatsApp or copy them. What you checked is not included.\n\n**Was this result useful?**: rate it and add a note. It is kept with the report in your browser.",
+      links: [{ label: 'Open Analyze', to: '/analyze' }, { label: 'My Reports', to: '/my-reports' }],
       chips: ['Is my data private?', 'How accurate is it?'],
     },
-  },  {
+  },
+  {
     id: 'community',
     priority: 24,
-    patterns: [/community|moderat|report (a |this )?(suspicious )?(link|number|phone|upi|email|website)|look ?up (a |this )?(number|link|upi|phone)|reported by (others|users)/],
+    patterns: [/scam ?watch|watch ?list|report (a |this )?(suspicious )?(link|number|phone|upi|email|website)|look ?up (a |this )?(number|link|upi|phone)|reported by (others|users)/],
     reply: {
       text:
-        "**Community Watch** is live. Open **Community** in the top bar.\n\n**To report** (you need to be logged in):\n1. Click **Report something**.\n2. Choose the kind of scam, then link, phone number, UPI ID or email.\n3. Add a short note, tick the consent box and send.\n\n**To look something up:** type it in the lookup box. You will see whether moderators approved reports about it.\n\n**How it stays fair:** moderators review every report first. Only website addresses are listed, written like example[.]com. Phone numbers, UPI IDs and emails are never shown. A report is **not proof**, and you can ask for a correction or removal.\n\nIf you lost money, call **1930** first.",
-      links: [{ label: 'Open Community', to: '/community' }, { label: 'Report something', to: '/community/report' }, { label: 'Emergency page', to: '/emergency' }],
+        "**Scam Watch** helps with things that are not messages: phone numbers, UPI IDs, emails and websites.\n\n1. Open **Scam Watch** in the top bar.\n2. Choose the type, enter it and click **Check**. You see what can be learned from the text itself.\n3. Suspicious? **Add it to your watchlist** with a note.\n4. Click **Copy a complaint text** and paste it into the official portal.\n\n**Where to report:** cybercrime.gov.in for any online crime, and Sanchar Saathi (Chakshu) for scam calls, SMS and WhatsApp messages.\n\nYour watchlist is private to you. If you lost money, call **1930** first.",
+      links: [{ label: 'Open Scam Watch', to: '/community' }, { label: 'Emergency page', to: '/emergency' }],
       chips: ['Is my data private?', 'I think I was scammed'],
     },
   },
@@ -341,7 +349,7 @@ const INTENTS: Intent[] = [
     patterns: [/privacy policy|terms|conditions|cookies?|legal|contact (you|the team|us)|grievance|who runs|gdpr|dpdp/],
     reply: {
       text:
-        "You can read both in plain language. The links are also at the bottom of every page:\n\n• **Privacy Policy**: what is stored and for how long, the one login cookie (no tracking), which companies handle data (MongoDB Atlas, an email provider, hosting, and Google Safe Browsing only if you tick the box), and how to download or delete your data.\n• **Terms of Use**: what results mean and their limits, fair use, and Community Watch rules.\n\nBoth are still **drafts** that a qualified person needs to review before launch. Contact details will be added there.",
+        "You can read both in plain language. The links are also at the bottom of every page:\n\n• **Privacy Policy**: what your browser stores and for how long (no cookies, no tracking), and how to download or delete it.\n• **Terms of Use**: what results mean, their limits, and fair use.",
       links: [{ label: 'Privacy Policy', to: '/privacy' }, { label: 'Terms of Use', to: '/terms' }, { label: 'Privacy Center', to: '/privacy-center' }],
       chips: ['Is my data private?', 'How accurate is it?'],
     },

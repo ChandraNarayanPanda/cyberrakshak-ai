@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { analyzeScreenshot, type AnalysisResult, type ScreenshotExtras } from '../services/api'
+import type { ScreenshotExtras } from '../engine/types'
+import { analyzeScreenshot, type AnalysisResult } from '../services/api'
+import { errorText } from '../utils/errorText'
 import AnalysisReport from '../components/AnalysisReport'
 import ImageDropzone from '../components/ImageDropzone'
 
@@ -18,6 +20,7 @@ function confidenceLabel(c: number) {
 export default function ScreenshotChecker() {
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
+  const [progress, setProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<(AnalysisResult & ScreenshotExtras) | null>(null)
 
@@ -41,12 +44,13 @@ export default function ScreenshotChecker() {
     e.preventDefault()
     if (!file) return
     setLoading(true)
+    setProgress(0)
     setError(null)
     setResult(null)
     try {
-      setResult(await analyzeScreenshot(file))
+      setResult(await analyzeScreenshot(file, setProgress))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setError(errorText(err))
     } finally {
       setLoading(false)
     }
@@ -76,7 +80,7 @@ export default function ScreenshotChecker() {
         </div>
 
         <p className="mt-4 text-xs text-slate-500">
-          Your image is read in memory and is not stored. Card, Aadhaar and PAN numbers, one-time codes and most of each phone number are hidden before the check. We keep only a short result summary, deleted automatically (after 30 days by default; logged-in users can choose 7, 30 or 90 days). English text only.
+          Your image is read on your device. It is never uploaded or stored. Card, Aadhaar and PAN numbers, one-time codes and most of each phone number are hidden before the check. English text only.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -84,7 +88,11 @@ export default function ScreenshotChecker() {
             {loading ? 'Reading the image…' : 'Read and check'}
           </button>
           {!file && <span className="text-xs text-slate-500">Choose, drop or paste an image first.</span>}
-          {loading && <span className="text-xs text-slate-400">This can take a few seconds.</span>}
+          {loading && (
+            <span role="status" className="text-xs text-slate-400">
+              {progress ? `Reading the text: ${progress}%` : 'Getting the text reader ready. The first time takes a little longer.'}
+            </span>
+          )}
         </div>
       </form>
 

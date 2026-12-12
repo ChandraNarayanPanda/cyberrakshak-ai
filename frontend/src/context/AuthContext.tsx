@@ -1,46 +1,46 @@
-﻿import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { getMe, loginUser, logoutUser, registerUser, type User } from '../services/api'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import * as auth from '../store/auth'
+import { DATA_KEY, SESSION_KEY } from '../store/storage'
 
 type AuthState = {
-  user: User | null
-  loading: boolean
+  user: auth.User | null
   login: (email: string, password: string) => Promise<void>
-  register: (displayName: string, email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-  refresh: () => Promise<void>
+  /** Returns the recovery code, which is shown once. */
+  register: (displayName: string, email: string, password: string) => Promise<string>
+  logout: () => void
+  deleteAccount: (password: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(auth.currentUser)
 
+  // Logging in or out in one tab updates the others.
   useEffect(() => {
-    getMe()
-      .then((r) => setUser(r.user))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false))
-  }, [])
-
-  const refresh = useCallback(async () => {
-    try {
-      setUser((await getMe()).user)
-    } catch {
-      /* keep what we have */
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === SESSION_KEY || e.key === DATA_KEY || e.key === null) setUser(auth.currentUser())
     }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   const value: AuthState = {
     user,
-    loading,
-    login: async (email, password) => setUser((await loginUser(email, password)).user),
-    register: async (name, email, password) => setUser((await registerUser(name, email, password)).user),
-    logout: async () => {
-      await logoutUser()
+    login: async (email, password) => setUser(await auth.login(email, password)),
+    register: async (name, email, password) => {
+      const r = await auth.register(name, email, password)
+      setUser(r.user)
+      return r.recoveryCode
+    },
+    logout: () => {
+      auth.logout()
       setUser(null)
     },
-    refresh,
+    deleteAccount: async (password) => {
+      await auth.deleteAccount(password)
+      setUser(null)
+    },
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
